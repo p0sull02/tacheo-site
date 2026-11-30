@@ -96,7 +96,7 @@
 <script>
 // the current versions, from the files Tacheo and the phone app read for their own updates
 fetch('https://raw.githubusercontent.com/p0sull02/tacheo-topside-releases/main/latest.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():null;}).then(function(t){var v=t&&(t.match(/^version:\s*(\S+)/m)||[])[1],d=t&&(t.match(/^date:\s*(\S+)/m)||[])[1];if(v)document.getElementById('vTop').textContent='Version '+v+(d?' · '+d:'');}).catch(function(){});
-fetch('/cartotable-app/version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.android)document.getElementById('vPhone').textContent='Android app '+j.android.versionName+' · iPhone home-screen app';}).catch(function(){});
+fetch('/cartotable-app/version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.android)document.getElementById('vPhone').textContent='Android app '+j.android.versionName+' · iPhone app on the App Store';}).catch(function(){});
 </script>
 </main>
 
