@@ -71,7 +71,7 @@
     <div class="prods">
       <a class="prod" href="tacheo.html"><img src="assets/img/tacheo2-front.webp" alt="The TD-2 from the front." loading="lazy"><div><h3>Tacheo</h3><p>The cave survey instrument: laser, compass and clino in one sealed handheld with a colour screen. CrossTalk pairs two units so each station is checked before you leave it.</p><span class="go">The instrument and its specifications →</span></div></a>
       <a class="prod" href="topside.html"><img src="assets/img/topside-welcome.webp" alt="Tacheo's welcome screen." loading="lazy"><div><h3>Tacheo</h3><p>The companion program for Windows and Mac: one-click firmware updates, shots downloaded by survey day, a health check for each unit. It reads DistoX2, Cavway X1 and BRIC too.</p><span class="go">What Tacheo does →</span></div></a>
-      <a class="prod c" href="cartotable.html"><img src="assets/img/ct-3d.webp" alt="A cave survey in 3-D in CartoTable." loading="lazy"><div><h3>CartoTable</h3><p>Survey data to the finished map, inside Tacheo: finds the blunders in Walls, Compass, Survex or Therion data, reads book pages, lays sketches on the survey and puts the cave on lidar.</p><span class="go">What CartoTable does →</span></div></a>
+      <a class="prod c" href="cartotable.html"><img src="assets/img/ct-3d.webp" alt="A cave survey in 3-D in CartoTable." loading="lazy"><div><h3>CartoTable</h3><p>Survey data to the finished map, inside Topside: finds the blunders in Walls, Compass, Survex or Therion data, reads book pages, lays sketches on the survey and puts the cave on lidar.</p><span class="go">What CartoTable does →</span></div></a>
     </div>
   </div>
 </section>
@@ -80,7 +80,7 @@
   <div class="wrap">
     <p class="eyebrow">Go straight to</p>
     <div class="links">
-      <a class="lk main" href="download.html"><b>Download</b><span>Tacheo for Windows and Mac, and the phone app for Android and iPhone - every download in one place.</span></a>
+      <a class="lk main" href="download.html"><b>Download</b><span>Topside for Windows and Mac, and the phone app for Android and iPhone - every download in one place.</span></a>
       <a class="lk" href="phone.html"><b>Phone app</b><span>Survey and sketch with a Tacheo over Bluetooth, and your caves on the phone with no signal: where you are, the way out, leads, trip books.</span></a>
       <a class="lk" href="support.html"><b>Support and FAQ</b><span>Installing, updating, the questions people ask, and a message straight to Sully.</span></a>
       <a class="lk" href="reserve.html"><b>Reserve a Tacheo</b><span>TD-2's first run: 25 units, built by hand.</span></a>
@@ -88,7 +88,7 @@
       <a class="lk" href="about.html"><b>About</b><span>Who makes it, how it's made, and the development log.</span></a>
     </div>
     <div class="vers" id="vers">
-      <div><b>Tacheo</b><span id="vTop">Windows and Mac</span></div>
+      <div><b>Topside</b><span id="vTop">Windows and Mac</span></div>
       <div><b>Phone app</b><span id="vPhone">Android and iPhone</span></div>
       <div><b>TD-2</b><span>In production design</span></div>
     </div>
@@ -97,7 +97,7 @@
 
 </main>
 <script>
-// the current versions, from the files Tacheo and the phone app read for their own updates
+// the current versions, from the files Topside and the phone app read for their own updates
 fetch('https://raw.githubusercontent.com/p0sull02/tacheo-topside-releases/main/latest.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():null;}).then(function(t){var v=t&&(t.match(/^version:\s*(\S+)/m)||[])[1],d=t&&(t.match(/^date:\s*(\S+)/m)||[])[1];if(v)document.getElementById('vTop').textContent='Version '+v+(d?' · '+d:'');}).catch(function(){});
 fetch('/cartotable-app/version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.android)document.getElementById('vPhone').textContent='Android app '+j.android.versionName+' · iPhone app on the App Store';}).catch(function(){});
 </script>
@@ -112,7 +112,7 @@ fetch('/cartotable-app/version.json',{cache:'no-store'}).then(function(r){return
       <div><b>More</b><a href="about.html">About</a><a href="about.html#log">Development log</a><a href="privacy.html">Privacy</a></div>
     </div>
     <p>TD-2 is in production design: pictures and screens are design renders, and specifications may change before the first run ships. Reading other makers' instruments is in beta. Laser product: do not stare into the beam.</p>
-    <p>© 2026 Phillip M. Sullivan. Tacheo, CrossTalk, Tacheo and CartoTable are names used by Phillip M. Sullivan. BRIC, Cavway, DistoX, Disto, SAP, SexyTopo, Walls, Compass, Survex and Therion belong to their owners. Laying sketches on the survey comes from CaveWhere by Philip Schuchardt.</p>
+    <p>© 2026 Phillip M. Sullivan. Tacheo, CrossTalk, Topside and CartoTable are names used by Phillip M. Sullivan. BRIC, Cavway, DistoX, Disto, SAP, SexyTopo, Walls, Compass, Survex and Therion belong to their owners. Laying sketches on the survey comes from CaveWhere by Philip Schuchardt.</p>
   </div>
 </footer>
 </body>
