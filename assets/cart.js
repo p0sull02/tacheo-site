@@ -92,13 +92,12 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return say('Please check your email address.', 'bad');
       if (d.phone.replace(/\D/g, '').length < 10) return say('Please add a phone number.', 'bad');
       if (!d.address.line1 || !d.address.city || !d.address.state || !d.address.zip) return say('Please fill in your full address.', 'bad');
-      var url = window.TACHEO_FORM_URL || '';
-      if (url.indexOf('/exec') < 0) return say('Checkout isn\'t switched on yet. Please use the Message page.', 'bad');
+      if (!(window.tacheoReady && window.tacheoReady())) return say('Checkout isn\'t switched on yet. Please use the Message page.', 'bad');
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; say('Sending…');
-      fetch(url, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); }).then(function (res) {
+      window.tacheoSend(d).then(function (res) {
         if (!res.ok) throw new Error(res.error || 'not sent');
         save([]); render(); form.reset(); form.hidden = true;
-        say('Order sent. A confirmation is on its way to your inbox, and I\'ll email payment details.', 'ok');
+        say('Order sent. I'll email you to confirm it, with payment details (Zelle preferred).', 'ok');
       }).catch(function (e) { say('That didn\'t go through (' + (e && e.message || 'network') + '). Please try again in a minute.', 'bad'); })
         .then(function () { btn.disabled = false; });
     });

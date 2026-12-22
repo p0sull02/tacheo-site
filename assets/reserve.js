@@ -3,7 +3,6 @@
    Copyright (C) 2026 Phillip M. Sullivan. */
 (function () {
   // Paste the web app address from "Tacheo website - set up once.txt" (it ends in /exec).
-  var FORM_URL = window.TACHEO_FORM_URL || 'PASTE_WEB_APP_URL_HERE';
   var PRICE = 380;
   var opened = Date.now();
 
@@ -73,18 +72,17 @@
       ev.preventDefault();
       var d = gather(f), problem = check(f, d);
       if (problem) { say(f, problem, 'bad'); return; }
-      if (FORM_URL.indexOf('/exec') < 0) { say(f, 'This form isn\'t switched on yet.', 'bad'); return; }
+      if (!(window.tacheoReady && window.tacheoReady())) { say(f, 'This form isn\'t switched on yet.', 'bad'); return; }
       var btn = $(f, 'button[type=submit]');
       btn.disabled = true;
       say(f, 'Sending…');
       // text/plain keeps this a "simple" request, which Apps Script answers without a CORS preflight.
-      fetch(FORM_URL, { method: 'POST', body: JSON.stringify(d) })
-        .then(function (r) { return r.json(); })
+      window.tacheoSend(d)
         .then(function (res) {
           if (!res.ok) throw new Error(res.error || 'not sent');
           f.reset(); update(f);
           say(f, f.dataset.kind === 'reservation'
-            ? 'Reserved. A confirmation is on its way to your inbox' + (d.wantsText ? ', and I\'ll text you.' : '.')
+            ? 'Reserved. I\'ll email you to confirm' + (d.wantsText ? ' and text you.' : '.')
             : (f.dataset.sent || 'Sent. I\'ll answer by email.'), 'ok');
         })
         .catch(function (e) {
