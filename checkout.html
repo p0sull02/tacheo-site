@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Phillip M. Sullivan. All rights reserved. Tacheo project material. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<meta name="description" content="Check out your Tacheo shop order.">
+<meta property="og:title" content="Checkout">
+<meta property="og:description" content="Check out your Tacheo shop order.">
+<meta property="og:image" content="assets/img/tacheo2-render.webp">
+<link rel="stylesheet" href="assets/site.css?v=dea2dd95">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#141517">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="index.html" aria-label="Tacheo home"><i aria-hidden="true"></i>TACHEO</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="tacheo.html">TD-2</a></li>
+        <li><a href="topside.html">Desktop</a></li>
+        <li><a href="cartotable.html">CartoTable</a></li>
+        <li><a href="phone.html">Phone app</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="reserve.html">Reserve</a></li>
+        <li><a href="support.html">Support</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="hright">
+      <a class="btn" href="download.html">Download</a>
+      <details class="mnav"><summary aria-label="Menu">Menu</summary>
+        <ul>
+          <li><a href="tacheo.html">TD-2</a></li>
+          <li><a href="topside.html">Desktop</a></li>
+          <li><a href="cartotable.html">CartoTable</a></li>
+          <li><a href="phone.html">Phone app</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="reserve.html">Reserve</a></li>
+          <li><a href="support.html">Support</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="pagehead short">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Shop</p>
+      <h1>Checkout</h1>
+      <p class="sub">Send me your order and I'll confirm it by email. <b>I prefer Zelle</b> (no fee): I'll send the payment details after you order. Venmo works too if you can't use Zelle. Nothing is charged on this page.</p>
+    </div>
+  </div>
+</section>
+<section id="checkout">
+  <div class="wrap">
+    <h2>Your cart</h2>
+    <div id="cartlist"></div>
+    <p id="carttotals" style="margin:16px 0 28px"></p>
+    <form id="checkout-form" class="rform" novalidate>
+      <label>Name <input name="name" autocomplete="name" required maxlength="100"></label>
+      <label>Email <input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label>Phone <input name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="(502) 555-0123"></label>
+      <label>Address <input name="line1" autocomplete="address-line1" required maxlength="150"></label>
+      <label>Apartment, suite <span class="opt">optional</span> <input name="line2" autocomplete="address-line2" maxlength="150"></label>
+      <label>City <input name="city" autocomplete="address-level2" required maxlength="100"></label>
+      <label>State <input name="state" autocomplete="address-level1" required maxlength="50"></label>
+      <label>ZIP / postal code <input name="zip" autocomplete="postal-code" required maxlength="20"></label>
+      <label>Country <input name="country" autocomplete="country-name" value="United States" maxlength="60"></label>
+      <label>Anything else <span class="opt">optional</span> <textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="muted">Payment: <b>Zelle is preferred.</b> I send the details after your order arrives. Minis ship January 4.</p>
+      <button class="btn" type="submit">Place order</button>
+      <p class="rstatus" id="cstatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><b>Tacheo</b><a href="tacheo.html">The instrument</a><a href="tacheo.html#specs">Specifications</a><a href="reserve.html">Reserve one</a><a href="shop.html">Shop</a></div>
+      <div><b>Software</b><a href="topside.html">Desktop</a><a href="cartotable.html">CartoTable</a><a href="phone.html">Phone app</a><a href="download.html">Downloads</a></div>
+      <div><b>Help</b><a href="support.html">Support and FAQ</a><a href="support.html#message">Message Sully</a><a href="https://p0sull02.github.io/cartotable-app/help.html">Phone app help</a><a href="download.html#windows-warning">If Windows warns you</a></div>
+      <div><b>More</b><a href="about.html">About</a><a href="about.html#log">Development log</a><a href="privacy.html">Privacy</a></div>
+    </div>
+    <p>TD-2 is in production design: pictures and screens are design renders, and specifications may change before the first run ships. Reading other makers' instruments is in beta. Laser product: do not stare into the beam.</p>
+    <p>© 2026 Phillip M. Sullivan. Tacheo, CrossTalk, Topside and CartoTable are names used by Phillip M. Sullivan. BRIC, Cavway, DistoX, Disto, SAP, SexyTopo, Walls, Compass, Survex and Therion belong to their owners. Laying sketches on the survey comes from CaveWhere by Philip Schuchardt.</p>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/cart.js" defer></script>
+</body>
+</html>
