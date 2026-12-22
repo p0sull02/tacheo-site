@@ -186,6 +186,19 @@
     <p class="lead" style="margin-top:16px;max-width:760px">I can design and print a custom insert for a hard case, laid out however you want it: a battery caddy, your survey kit, spare cells, a second instrument, or the gear you already carry. Tell me what goes in it and the case you have (or want), and I'll design the inside around it.</p>
     <div class="price" style="margin:14px 0 4px"><span class="n" style="font-size:36px">Quoted</span><span class="s">per design, depends on size and materials</span></div>
     <p class="actions" style="margin-top:18px"><a class="btn" href="support.html#message">Ask for a custom case</a></p>
+    <div class="reserve" style="margin-top:28px;max-width:640px">
+      <h3>Custom print job: request a quote</h3>
+      <p class="muted">Describe what you want printed (what it is, size, quantity, colour and material if you have a preference, and a link or photo if you have one). I'll reply by email with a quote.</p>
+      <form id="message-form" class="rform" data-kind="message" data-prefix="CUSTOM PRINT JOB QUOTE REQUEST:" data-sent="Sent. I'll reply by email with a quote." novalidate>
+        <label>Name <input name="name" autocomplete="name" required maxlength="100"></label>
+        <label>Email <span class="opt">so I can send the quote</span> <input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label>Phone <span class="opt">optional</span> <input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+        <label>What do you want printed? <textarea name="notes" rows="6" required maxlength="4000"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn" type="submit">Request a quote</button>
+        <p class="rstatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
   </div>
 </section>
 <section id="shop-faq">
@@ -216,5 +229,6 @@
 </footer>
 <script src="assets/config.js"></script>
 <script src="assets/cart.js" defer></script>
+<script src="assets/reserve.js?v=1bb1f0c1" defer></script>
 </body>
 </html>
