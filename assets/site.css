@@ -124,7 +124,7 @@ dl.spec dt{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing
 .cartfield input:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:transparent}
 .card .rstatus{font-size:14px;margin:8px 0 0}
 /* mini pictures: a .card with an <img class="mini"> as its first child */
-.card img.mini{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--deck);border-radius:4px;margin-bottom:14px}
+.card img.mini{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:4px;margin-bottom:14px}
 
 /* first run */
 .run{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
