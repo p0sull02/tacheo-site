@@ -39,6 +39,7 @@
       var el = f.querySelector('[name=' + k + ']');
       if (el && !el.closest('[hidden]')) d[k] = el.value.trim();
     });
+    if (f.dataset.prefix) d.notes = f.dataset.prefix + ' ' + (d.notes || '');
     if (f.dataset.kind === 'reservation') {
       d.qty = qty(f);
       d.addons = Array.prototype.map.call(f.querySelectorAll('input[name=addons]:checked'), function (a) { return a.value; });
@@ -84,7 +85,7 @@
           f.reset(); update(f);
           say(f, f.dataset.kind === 'reservation'
             ? 'Reserved. A confirmation is on its way to your inbox' + (d.wantsText ? ', and I\'ll text you.' : '.')
-            : 'Sent. I\'ll answer by email.', 'ok');
+            : (f.dataset.sent || 'Sent. I\'ll answer by email.'), 'ok');
         })
         .catch(function (e) {
           say(f, 'That didn\'t go through (' + (e && e.message || 'network') + '). Please try again in a minute.', 'bad');
