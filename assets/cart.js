@@ -39,7 +39,16 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button[data-cart]');
     if (!b) return;
-    add(b.dataset.cart, b.dataset.name, Number(b.dataset.price), b.dataset.mini === '1');
+    var id = b.dataset.cart, name = b.dataset.name;
+    // Items that need lettering (the name coupon): the text goes into the cart line, one line per name.
+    if (b.dataset.cartText) {
+      var inp = document.getElementById(b.dataset.cartText), txt = (inp.value || '').trim().toUpperCase();
+      var st = b.closest('.card').querySelector('.rstatus');
+      if (!txt) { if (st) { st.textContent = 'Type the name for the coupon first.'; st.className = 'rstatus bad'; } inp.focus(); return; }
+      if (st) st.textContent = '';
+      id += ':' + txt; name += ': "' + txt + '"'; inp.value = '';
+    }
+    add(id, name, Number(b.dataset.price), b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
     setTimeout(function () { b.textContent = t; }, 1200);
   });
