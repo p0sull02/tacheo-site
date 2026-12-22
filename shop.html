@@ -9,7 +9,7 @@
 <meta property="og:title" content="Shop: TD-2, cases and accessories">
 <meta property="og:description" content="The Tacheo TD-2 cave survey instrument and its accessories: Extended Range cells, the Impact Case, custom name plates and the TD-2 Bumper.">
 <meta property="og:image" content="https://tacheodevice.com/assets/img/tacheo2-render.webp">
-<link rel="stylesheet" href="assets/site.css?v=f7e56700">
+<link rel="stylesheet" href="assets/site.css?v=5e11cb2a">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#141517">
 <link rel="canonical" href="https://tacheodevice.com/shop.html">
@@ -96,7 +96,7 @@
           <p>Pick the accent colour of your TD-2 instead of the standard orange.</p>
         </div>
       </div>
-      <p class="muted" style="margin-top:22px;font-size:15px;max-width:760px">Extended Range, a custom name, the Impact Case and the TD-2 Bumper can be added at build time too, or to a TD-2 you already own: see the accessories below.</p>
+      <p class="muted" style="margin-top:22px;font-size:15px;max-width:760px">Extended Range, a custom name coupon, the Impact Case and the TD-2 Bumper can be added at build time too, or to a TD-2 you already own: see the accessories below.</p>
     </div>
     <!-- Shown only when TACHEO_RESERVATIONS_OPEN is true in assets/config.js. -->
     <div data-res="open" hidden>
@@ -125,8 +125,10 @@
         <div class="card">
           <h3>Custom name</h3>
           <div class="price" style="margin:6px 0 10px"><span class="n" style="font-size:36px">$35</span></div>
-          <p>Your name or club on the TD-2's lid plate. Tell me the lettering in the checkout notes.</p>
-          <p style="margin-top:14px"><button class="btn" type="button" data-cart="custom-name" data-name="Custom name" data-price="35" data-mini="0">Add</button></p>
+          <p>Your name or club in raised letters on the TD-2's lid coupon.</p>
+          <label class="cartfield">Name on the coupon <input id="build-coupon-name" type="text" maxlength="30" placeholder="YOUR NAME HERE" autocomplete="off"></label>
+          <p style="margin-top:14px"><button class="btn" type="button" data-cart="custom-name" data-name="Custom name coupon" data-price="35" data-mini="0" data-cart-text="build-coupon-name">Add</button></p>
+          <p class="rstatus" role="status" aria-live="polite"></p>
         </div>
         <div class="card">
           <h3>Impact Case</h3>
@@ -167,11 +169,13 @@
         <p style="margin-top:14px"><button class="btn" type="button" data-cart="impact-case" data-name="Impact Case" data-price="35" data-mini="0">Add to cart</button></p>
       </div>
       <div class="card">
-        <h3>Custom name</h3>
+        <h3>Custom name coupon</h3>
         <p class="avail">Available now</p>
         <div class="price" style="margin:6px 0 10px"><span class="n" style="font-size:36px">$35</span></div>
-        <p>Your name or club on the TD-2's lid plate, and on the Impact Case panel if you have one. The plates clip in, so it can be added to a unit you already own.</p>
-        <p style="margin-top:14px"><button class="btn" type="button" data-cart="custom-name" data-name="Custom name" data-price="35" data-mini="0">Add to cart</button></p>
+        <p>A "YOUR NAME HERE" coupon for the TD-2's lid: your name or club in raised letters. It clips in, so you can add one to a TD-2 you already own at any time.</p>
+        <label class="cartfield">Name on the coupon <input id="coupon-name" type="text" maxlength="30" placeholder="YOUR NAME HERE" autocomplete="off"></label>
+        <p style="margin-top:14px"><button class="btn" type="button" data-cart="custom-name" data-name="Custom name coupon" data-price="35" data-mini="0" data-cart-text="coupon-name">Add to cart</button></p>
+        <p class="rstatus" role="status" aria-live="polite"></p>
       </div>
       <div class="card">
         <h3>TD-2 Bumper</h3>
@@ -318,7 +322,7 @@
     <p class="eyebrow">Ordering</p>
     <div class="faq" style="margin-top:0">
       <div><h3>How do I order?</h3><p><a href="support.html#message">Send me a message</a> with what you'd like, how many, and where it ships. I'll reply with the total, including shipping, and how to pay.</p></div>
-      <div><h3>I already have a TD-2. Can I add accessories?</h3><p>Yes. Extended Range, the Impact Case, a custom name plate and the TD-2 Bumper all work with any TD-2.</p></div>
+      <div><h3>I already have a TD-2. Can I add accessories?</h3><p>Yes. Extended Range, the Impact Case, a custom name coupon and the TD-2 Bumper all work with any TD-2.</p></div>
       <div><h3>Can you make a case for something that isn't a TD-2?</h3><p>Yes. Custom inserts can hold batteries, other instruments or any kit you carry. Send me what goes in it and I'll quote it.</p></div>
       <div><h3>Can you work on a survey device that isn't a Tacheo?</h3><p>Yes. I fit new or extra batteries and install or upgrade laser modules on Cavway, BRIC, SAP, DistoX and Tacheo instruments and Leica rangefinders. <a href="#modification">Ask for a quote</a>.</p></div>
       <div><h3>How long does it take?</h3><p>Everything is made to order. I'll tell you when to expect it when I reply.</p></div>
@@ -341,7 +345,7 @@
   </div>
 </footer>
 <script src="assets/config.js?v=9f55e9b9"></script>
-<script src="assets/cart.js?v=944d4779" defer></script>
+<script src="assets/cart.js?v=4c7a4477" defer></script>
 <script src="assets/reserve.js?v=a334efca" defer></script>
 </body>
 </html>
