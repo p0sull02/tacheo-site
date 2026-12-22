@@ -1,0 +1,22 @@
+/* Where forms go. Set ONE of these.
+   W3F_KEY: access key from web3forms.com (free; the key is safe to publish and does not reveal the email address).
+   FORM_URL: Apps Script web app address (ends in /exec), the older route.
+   Copyright (C) 2026 Phillip M. Sullivan. */
+window.TACHEO_W3F_KEY = '90b9ae25-903a-4e1b-9ab0-059ef89b009b';
+window.TACHEO_FORM_URL = '';
+window.tacheoReady = function () { return !!(window.TACHEO_W3F_KEY || (window.TACHEO_FORM_URL || '').indexOf('/exec') > 0); };
+window.tacheoSend = function (d) {
+  function line(k, v) { return v ? k + ': ' + v + '\n' : ''; }
+  if (window.TACHEO_W3F_KEY) {
+    var kind = d.kind === 'order' ? 'ORDER' : d.kind === 'reservation' ? 'RESERVATION' : 'MESSAGE';
+    var m = line('Name', d.name) + line('Email', d.email) + line('Phone', d.phone) + line('Ship to', d.shipTo);
+    if (d.items) m += '\nItems:\n' + d.items.map(function (i) { return '  ' + i.qty + ' x ' + i.name + ' @ $' + i.each; }).join('\n') +
+      '\nItems total: $' + d.itemsTotal + '\nShipping: $' + d.shipping + (d.shippingToConfirm ? ' (non-mini shipping to confirm)' : '') + '\nEstimate: ' + d.estimate + '\n';
+    if (d.kind === 'reservation') m += line('Units', d.qty) + line('Add-ons', (d.addons || []).join(', ')) + line('Custom name', d.customName) + line('Estimate', d.estimate) + line('Wants text', d.wantsText ? 'yes' : 'no');
+    m += (d.notes ? '\nNotes:\n' + d.notes + '\n' : '') + '\nPage: ' + d.page;
+    return fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: window.TACHEO_W3F_KEY, subject: 'Tacheo website ' + kind + ': ' + (d.name || ''), from_name: 'Tacheo website', replyto: d.email, name: d.name, email: d.email, message: m, botcheck: d.website || '' }) })
+      .then(function (r) { return r.json(); }).then(function (r) { return { ok: !!r.success, error: r.message }; });
+  }
+  return fetch(window.TACHEO_FORM_URL, { method: 'POST', body: JSON.stringify(d) }).then(function (r) { return r.json(); });
+};
