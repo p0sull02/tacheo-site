@@ -92,6 +92,6 @@
     });
   }
 
-  wire(document.getElementById('reserve-form'));
-  wire(document.getElementById('message-form'));
+  // Every reservation, message and quote form on the page (the checkout form has no data-kind and wires itself).
+  Array.prototype.forEach.call(document.querySelectorAll('form.rform[data-kind]'), wire);
 })();
