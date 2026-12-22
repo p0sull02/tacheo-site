@@ -97,7 +97,7 @@
       window.tacheoSend(d).then(function (res) {
         if (!res.ok) throw new Error(res.error || 'not sent');
         save([]); render(); form.reset(); form.hidden = true;
-        say('Order sent. I'll email you to confirm it, with payment details (Zelle preferred).', 'ok');
+        say('Order sent. I\'ll email you to confirm it, with payment details (Zelle preferred).', 'ok');
       }).catch(function (e) { say('That didn\'t go through (' + (e && e.message || 'network') + '). Please try again in a minute.', 'bad'); })
         .then(function () { btn.disabled = false; });
     });
