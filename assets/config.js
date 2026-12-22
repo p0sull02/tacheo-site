@@ -2,7 +2,7 @@
    W3F_KEY: access key from web3forms.com (free; the key is safe to publish and does not reveal the email address).
    FORM_URL: Apps Script web app address (ends in /exec), the older route.
    Copyright (C) 2026 Phillip M. Sullivan. */
-window.TACHEO_W3F_KEY = '';
+window.TACHEO_W3F_KEY = '90b9ae25-903a-4e1b-9ab0-059ef89b009b';
 window.TACHEO_FORM_URL = '';
 window.tacheoReady = function () { return !!(window.TACHEO_W3F_KEY || (window.TACHEO_FORM_URL || '').indexOf('/exec') > 0); };
 window.tacheoSend = function (d) {
