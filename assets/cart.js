@@ -44,6 +44,22 @@
     setTimeout(function () { b.textContent = t; }, 1200);
   });
 
+  // TD-2 reservations: show the open or the closed version of each block (the switch is in config.js).
+  var resOpen = !!window.TACHEO_RESERVATIONS_OPEN;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-res]'), function (el) {
+    el.hidden = (el.dataset.res === 'open') !== resOpen;
+  });
+  // While reservations are closed, a TD-2 left in an old cart can't be ordered.
+  if (!resOpen) { var kept = load().filter(function (i) { return i.id !== 'tacheo-td-2'; }); if (kept.length !== load().length) save(kept); }
+  // "Reserve a Tacheo": the click above has put the TD-2 in the cart; now offer the extras.
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-reserve], #extras-toggle');
+    if (!t) return;
+    var box = document.getElementById('res-added'), ex = document.getElementById('extras');
+    if (t.id === 'extras-toggle') { ex.hidden = !ex.hidden; t.setAttribute('aria-expanded', String(!ex.hidden)); return; }
+    if (box) { box.hidden = false; box.scrollIntoView({ block: 'center' }); }
+  });
+
   // Checkout page.
   var list = document.getElementById('cartlist');
   var form = document.getElementById('checkout-form');
