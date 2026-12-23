@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapping tutorial: from survey data to a drafted map</title>
-<meta name="description" content="A step-by-step Topside tutorial: open your survey in CartoTable, bring in scanned field sketches and line them up on stations, add cross sections, and draft the map in Drafting Studio.">
+<meta name="description" content="A step-by-step Topside tutorial: open your survey in CartoTable, bring in scanned field sketches and line them up on stations, add cross sections, draft the map in Drafting Studio, and generate its profile and legend.">
 <meta property="og:title" content="Mapping tutorial: from survey data to a drafted map">
-<meta property="og:description" content="A step-by-step Topside tutorial: open your survey in CartoTable, bring in scanned field sketches and line them up on stations, add cross sections, and draft the map in Drafting Studio.">
+<meta property="og:description" content="A step-by-step Topside tutorial: open your survey in CartoTable, bring in scanned field sketches and line them up on stations, add cross sections, draft the map in Drafting Studio, and generate its profile and legend.">
 <meta property="og:image" content="https://tacheodevice.com/assets/img/td2-share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -104,6 +104,7 @@
 <li><a href="#start">Start the map in Drafting Studio</a></li>
 <li><a href="#lineup">Line a sketch up on its stations</a></li>
 <li><a href="#sections">Cross sections</a></li>
+<li><a href="#parts">The profile and the legend</a></li>
 <li><a href="#draft">Draft and export</a></li>
 <li><a href="#books">Many pages or rough sketches: Sketch overlay</a></li>
 <li><a href="#faq">Common questions</a></li>
@@ -151,7 +152,7 @@
 <li>Tick <span class="ui">Show me the guide as well</span>, then press <span class="ui">Start drafting</span>.</li>
 </ol>
 <figure><img loading="lazy" src="assets/img/tutorial/draft-start.jpg" alt="The Start drafting dialog with a Yes or No choice for each map part">
-<figcaption>Anything placed here can be hidden, remade or deleted later from the <b>Map</b> menu.</figcaption></figure>
+<figcaption>Anything placed here can be hidden, remade or deleted later from the <b>Map</b> menu. <a href="#parts">The profile and the legend</a> have a section of their own.</figcaption></figure>
 <p>The sheet now has the bones of the map on it, and the <b>Guide</b> panel is open at the left. It has five steps: Line plot, Profile panel, Sketches, Drafting and Finish. <span class="ui">Back</span> and <span class="ui">Next</span> move between them. If you close it, <b>Map &gt; Guide…</b> brings it back.</p>
 <div class="tip"><b>Big cave?</b> In CartoTable open <b>Map and Draw &gt; Cartography</b> and split the cave into quadrants with <span class="ui">Draw a quadrant on the plot</span> or <span class="ui">Lay a grid…</span>. Pick a quadrant and choose <b>Draft this one</b> to open only that part in Drafting Studio.</div>
 
@@ -188,7 +189,33 @@
 <div class="note"><b>A section has to agree with its LRUDs.</b> Check each traced section against the <b>Width x height</b> column on CartoTable's Cross sections page and resize it to match. If the sketch and the numbers disagree badly, one of them is wrong, and it is worth finding out which before the map is printed.</div>
 <p><b>How many?</b> Put one wherever the passage changes character: a junction, a change in width or height, the top and bottom of a drop. Along a passage that stays the same, one every 25 to 50 ft is plenty.</p>
 
-<h2 id="draft"><span>7</span>Draft and export</h2>
+<h2 id="parts"><span>7</span>The profile and the legend</h2>
+<p>Drafting Studio makes both for you from the survey and from what you draw. If you left them on <span class="ui">Yes</span> in the <b>Start drafting</b> box, the profile is on the sheet already, and the legend appears as soon as you draw something.</p>
+<figure><img loading="lazy" src="assets/img/tutorial/sheet-parts.png" alt="A finished sheet for Echo Hollow Cave with the plan inside its border, the legend to the right of the border and the profile panel below it">
+<figcaption>Where they land: the profile panel under the plan, the legend beside it. The north arrow and scale bar are made the same way.</figcaption></figure>
+<h3>The profile panel</h3>
+<p>It is a side view of the line plot, at the same scale as the plan, with elevations up the left edge. If the survey has a GPS fix the elevations are real ones. Without a fix they are measured from the first station and marked <b>rel. elev.</b></p>
+<ol class="tsteps">
+<li>Open Guide step 2, <b>Profile panel</b>. The guide starts at Sketches when the set-up has already placed the profile, so press <span class="ui">Back</span> once. If the guide is closed, use <b>Map &gt; Guide…</b></li>
+<li>Pick the kind of profile. <span class="ui">Projected</span> shows the cave as seen from one side. <span class="ui">Extended</span> lays every leg out flat, one after another, so each one keeps its full length.</li>
+<li>For a projected profile, type the bearing to project on and press <span class="ui">Projected</span> again. The cave's long axis is usually the best choice. The panel's heading says which bearing was used, so check it on each new cave.</li>
+</ol>
+<figure><img loading="lazy" src="assets/img/tutorial/guide-2-profile.jpg" alt="Guide step 2 with Projected and Extended buttons and a box for the bearing, and the profile panel on the sheet below the plan">
+<figcaption>Guide step 2. <span class="ui">Redo</span>, <span class="ui">Hide</span> and <span class="ui">Delete</span> act on the panel.</figcaption></figure>
+<figure><img loading="lazy" src="assets/img/tutorial/profile-kinds.png" alt="The same cave as a projected profile and as an extended profile">
+<figcaption>The same cave both ways. Projected, the two passages overlap where one runs in front of the other. Extended, they are drawn apart.</figcaption></figure>
+<p>The menu has the same two choices: <b>Map &gt; Profile panel (projected)</b> and <b>Map &gt; Profile panel (extended)</b>. The panel holds the line plot only. Draw the ceiling and floor over it with the <b>Wall</b> brush, as you do on the plan.</p>
+<h3>The legend</h3>
+<p>The legend lists every brush, floor fill and symbol on your map, with a sample and its name. Each one appears once, lines first, then fills, then symbols. There is nothing to fill in: use a new symbol and it is added about a second later, and when you erase the last one it goes away again.</p>
+<figure><img loading="lazy" src="assets/img/tutorial/legend.jpg" alt="The legend box beside the map border, listing wall, clay or silt, large breakdown, water, sand and five symbols">
+<figcaption>A legend made from what is drawn on the example map.</figcaption></figure>
+<ul>
+<li>If you turned it off at the start, <b>Map &gt; Legend</b> makes it. On an empty map it waits until you draw something.</li>
+<li><b>Map &gt; Parts: show, hide, delete…</b> and Guide step 5 hide it, make it again or remove it.</li>
+</ul>
+<div class="tip"><b>Finish the plan first.</b> If you draw past the border, press <span class="ui">Redo</span> beside <b>UTM border</b> in Guide step 5. The border grows to fit, and the title, profile, legend, north arrow and scale bar move with it. Anything you drew over the profile yourself stays where it was, so do this before you draw on the profile.</div>
+
+<h2 id="draft"><span>8</span>Draft and export</h2>
 <p>Guide step 4, <b>Drafting</b>, has a button for each kind of line: <span class="ui">Walls</span>, <span class="ui">Floor steps</span>, <span class="ui">Floor fills</span>, <span class="ui">Symbols</span> and <span class="ui">Rock fall</span>. Work in that order.</p>
 <figure><img loading="lazy" src="assets/img/tutorial/guide-4-drafting.jpg" alt="Guide step 4 with buttons for Walls, Floor steps, Floor fills, Symbols and Rock fall and a slider for how see-through the scans are">
 <figcaption>Guide step 4. The <b>Scans see-through</b> slider fades the scan so your own lines stand out.</figcaption></figure>
@@ -204,7 +231,7 @@
 <figcaption>Guide step 5. The grid overlay never goes into an export.</figcaption></figure>
 <div class="tip">When the survey changes later, open the cave again from CartoTable. Drawing it again keeps what you drew.</div>
 
-<h2 id="books"><span>8</span>Many pages or rough sketches: Sketch overlay</h2>
+<h2 id="books"><span>9</span>Many pages or rough sketches: Sketch overlay</h2>
 <p>CartoTable has its own sketch tool for laying whole field books under the survey. Use it when you have many pages, when a sketch is too loose for a two-station fit, or when you want the placed pages as files for Illustrator or Inkscape. It is in the left rail under <b>Map and Draw &gt; Sketch overlay</b>.</p>
 <figure><img loading="lazy" src="assets/img/tutorial/ct-sketch-overlay.png" alt="CartoTable's Sketch overlay page with buttons for adding a scanned page and choosing how to lay it on the survey">
 <figcaption>CartoTable's Sketch overlay page.</figcaption></figure>
@@ -224,7 +251,7 @@
 </ol>
 <p>The scan itself is never changed. <span class="ui">Read with Claude</span> is optional: it reads the station names off the page for you, and needs your own AI key (<span class="ui">Choose the AI…</span>). Everything else on the page works without it.</p>
 
-<h2 id="faq"><span>9</span>Common questions</h2>
+<h2 id="faq"><span>10</span>Common questions</h2>
 <h3>My scan came in sideways and far too big.</h3>
 <p>That is expected. Size and angle are set when you line it up on two stations.</p>
 <h3>The station names on my sketch are not the names in the data.</h3>
