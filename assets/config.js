@@ -21,7 +21,7 @@ window.TACHEO_FORM_URL = 'https://script.google.com/macros/s/AKfycbyz0Q374i7xdAf
    replace them when USPS changes prices. WEIGHTS are estimates in ounces: correct them from a kitchen scale any time. */
 window.TACHEO_SHIP = {
   PAD: 0.10,
-  WEIGHTS_OZ: { mini: 0.5, 'custom-name': 0.5, 'td-2-bumper': 2, 'extended-range': 3, 'custom-accent-colours': 0, 'tacheo-td-2': 16, 'tacheo-td1-u': 16, other: 4 },
+  WEIGHTS_OZ: { mini: 0.5, 'custom-name': 0.5, 'td-2-bumper': 2, 'rod-extender': 0.5, 'extended-range': 3, 'custom-accent-colours': 0, 'tacheo-td-2': 16, 'tacheo-td1-u': 16, other: 4 },
   MAILER_OZ: 1,      // padded mailer, used when the goods weigh MAILER_MAX_OZ or less and there is no TD-2
   MAILER_MAX_OZ: 6,
   BOX_OZ: 5,         // small box and padding, used otherwise
