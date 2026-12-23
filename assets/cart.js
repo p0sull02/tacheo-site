@@ -77,7 +77,7 @@
   });
 
   // Items taken off the shop for now (out of stock): drop them from carts saved earlier. Empty the list to bring them back.
-  var OUT = ['impact-case'];
+  var OUT = ['impact-case', 'tacheo-td1-u'];
   (function () { var c = load(), k = c.filter(function (i) { return OUT.indexOf(i.id) < 0; }); if (k.length !== c.length) save(k); })();
 
   // Minis are $5 each: a mini saved in a cart at an older price is repriced.
