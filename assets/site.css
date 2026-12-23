@@ -119,6 +119,7 @@ dl.spec dt{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing
 #build .cards.one{grid-template-columns:minmax(190px,320px)}
 [hidden]{display:none!important}
 .btn.big{font-size:17px;padding:18px 26px}
+.shipnote{margin-top:16px;padding:12px 16px;border:1px solid var(--rule);border-left:4px solid var(--amber);border-radius:4px;background:var(--deck);max-width:640px;font-size:16px}
 .cartfield{display:grid;gap:6px;margin-top:12px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
 .cartfield input{font:16px/1.4 var(--text);color:var(--ink);background:var(--body);border:1px solid var(--rule);border-radius:3px;padding:9px 10px;width:100%;text-transform:uppercase;letter-spacing:0}
 .cartfield input:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:transparent}
