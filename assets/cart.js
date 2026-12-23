@@ -53,6 +53,10 @@
     setTimeout(function () { b.textContent = t; }, 1200);
   });
 
+  // Items taken off the shop for now (out of stock): drop them from carts saved earlier. Empty the list to bring them back.
+  var OUT = ['impact-case'];
+  (function () { var c = load(), k = c.filter(function (i) { return OUT.indexOf(i.id) < 0; }); if (k.length !== c.length) save(k); })();
+
   // TD-2 reservations: show the open or the closed version of each block (the switch is in config.js).
   var resOpen = !!window.TACHEO_RESERVATIONS_OPEN;
   Array.prototype.forEach.call(document.querySelectorAll('[data-res]'), function (el) {
