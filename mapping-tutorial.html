@@ -159,19 +159,25 @@
 <h2 id="lineup"><span>5</span>Line a sketch up on its stations</h2>
 <p>This is Guide step 3, <b>Sketches</b>.</p>
 <ol class="tsteps">
-<li>Press <span class="ui">Place a sketch scan…</span> and choose the page. It lands on the sheet at any size and angle.</li>
-<li>Click a station mark on the picture.</li>
-<li>Click the same station on the line plot, or type its name in the <b>Station</b> box and press <span class="ui">Use this station</span>.</li>
+<li>Press <span class="ui">Place sketch scans…</span> and choose one or more pages. The <b>Station Picker</b> opens with the first one.</li>
+<li>Type the name of a station you can read on the page, then click its dot. The magnifier shows what is under the pointer, and the mark snaps to the dot.</li>
 </ol>
-<figure><img loading="lazy" src="assets/img/tutorial/guide-3-pick-station.jpg" alt="The guide asking for the station that matches the clicked point, with A1 typed in the Station box">
-<figcaption>First match: the mark for A1 was clicked on the scan, and A1 is typed in the Station box.</figcaption></figure>
+<figure><img loading="lazy" src="assets/img/tutorial/picker-mark.jpg" alt="The Station Picker with A1 typed in the station box and the magnifier over the station mark on the scan">
+<figcaption>A1 is typed in the station box, and the magnifier is over its dot.</figcaption></figure>
+<ol class="tsteps" start="3">
+<li>Do the same for a second station, as far from the first as the page allows. That sets the size, turn and position. Dashed circles then show where the line plot puts the other stations.</li>
+</ol>
+<figure><img loading="lazy" src="assets/img/tutorial/picker-hints.jpg" alt="Two stations are marked, and dashed circles marked here sit on the dots of the other stations">
+<figcaption>A1 and A8 are marked. The circles for A2 to A7 land on their dots, so the page fits.</figcaption></figure>
 <ol class="tsteps" start="4">
-<li>Do the same for a second station, as far from the first as the page allows. The scan then scales, turns and moves into place by itself.</li>
+<li>If the circles miss their dots, check your two marks, or mark more stations. A mark that turns red is far from where the line plot puts that station.</li>
+<li>Press <span class="ui">Save and go to the drawing</span>. With several pages it says <span class="ui">Save, next sheet</span> until the last one.</li>
 </ol>
-<figure><img loading="lazy" src="assets/img/tutorial/guide-3-lined-up.jpg" alt="The scan scaled and rotated to sit on the line plot, with the message Lined up on A1 and A7">
-<figcaption>"Lined up on A1 and A7". <span class="ui">Put back</span> undoes it, and <span class="ui">Line up on 2 stations</span> lets you try a different pair.</figcaption></figure>
-<p>Repeat for every page. Outside the guide the same tools are <b>File &gt; Place image…</b> (<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>P</kbd>) and, in the <b>Map</b> menu, <b>Place a sketch scan and line it up…</b></p>
-<div class="note"><b>If the walls do not sit on the stations.</b> Two stations set the size, turn and position, and the page keeps its own shape. A sketch drawn loosely in the cave will drift between them. Line up on the two stations nearest the part you are tracing and redo it as you move along, or use <a href="#books">Sketch overlay</a>, which can bend the page to fit every station.</div>
+<figure><img loading="lazy" src="assets/img/tutorial/picker-placed.jpg" alt="The scan scaled and turned to sit under the line plot, with Stations (2) and Put back in the guide">
+<figcaption>The page sits under the line plot. <span class="ui">Stations</span> opens the picker again, and <span class="ui">Put back</span> undoes the placement.</figcaption></figure>
+<p>If a page holds separate drawings, choose <b>Drawing 2</b> before you mark the second one. It gets its own two stations and is placed by itself. For a station that isn't drawn on the page, press <span class="ui">Not on sheet</span>.</p>
+<p>Outside the guide, use <b>Map &gt; Place sketch scans and pick their stations…</b></p>
+<div class="note"><b>If the walls do not sit on the stations.</b> The page keeps its own shape, so a sketch drawn loosely in the cave will drift between the marks. <a href="#books">Sketch overlay</a> can bend the page to fit every station.</div>
 
 <h2 id="sections"><span>6</span>Cross sections</h2>
 <p>There are three ways to get them, and you can mix them on one map.</p>
@@ -232,12 +238,15 @@
 <div class="tip">When the survey changes later, open the cave again from CartoTable. Drawing it again keeps what you drew.</div>
 
 <h2 id="books"><span>9</span>Many pages or rough sketches: Sketch overlay</h2>
-<p>CartoTable has its own sketch tool for laying whole field books under the survey. Use it when you have many pages, when a sketch is too loose for a two-station fit, or when you want the placed pages as files for Illustrator or Inkscape. It is in the left rail under <b>Map and Draw &gt; Sketch overlay</b>.</p>
+<p>CartoTable has its own sketch tool for laying whole field books under the survey. Use it when you have many pages, when a sketch is too loose to fit in one piece, or when you want the placed pages as files for Illustrator or Inkscape. It is in the left rail under <b>Map and Draw &gt; Sketch overlay</b>.</p>
 <figure><img loading="lazy" src="assets/img/tutorial/ct-sketch-overlay.png" alt="CartoTable's Sketch overlay page with buttons for adding a scanned page and choosing how to lay it on the survey">
 <figcaption>CartoTable's Sketch overlay page.</figcaption></figure>
 <ol class="tsteps">
 <li>Press <span class="ui">Add a scanned page</span>, or <span class="ui">From a trip's book pages…</span> for pages already attached to a trip.</li>
-<li>Press <span class="ui">Mark stations</span> and mark at least two stations on the page. <span class="ui">Try placing automatically</span> has a go without you.</li>
+<li>CartoTable looks for the station names itself and asks you to check what it found. If it can't find them on some pages, it asks once whether to open the <b>Station Picker</b> for all of them. Say no and the pages wait there until you want them.</li>
+<li>In the <b>Station Picker</b>, name a station and click its dot, at least twice per page. You can open it any time from <b>Data clinic &gt; Station Picker</b>, or with the button on this page.
+<figure><img loading="lazy" src="assets/img/tutorial/ct-station-picker.png" alt="CartoTable's Station Picker with two stations marked and circles showing where the others should be">
+<figcaption>The Station Picker in CartoTable. Pages marked here are already placed when you open the cave in Drafting Studio.</figcaption></figure></li>
 <li>Choose how the page is laid on the survey:
 <table>
 <tr><th>Choice</th><th>What it does</th></tr>
@@ -253,7 +262,7 @@
 
 <h2 id="faq"><span>10</span>Common questions</h2>
 <h3>My scan came in sideways and far too big.</h3>
-<p>That is expected. Size and angle are set when you line it up on two stations.</p>
+<p>That is expected. Size and angle are set once you mark two stations in the Station Picker.</p>
 <h3>The station names on my sketch are not the names in the data.</h3>
 <p>Type the name as it is in the survey. If a prefix was added when the trip was entered, include it.</p>
 <h3>A cross section is at the wrong station, or is not from this cave.</h3>
