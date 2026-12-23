@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!-- Copyright (C) 2026 Phillip M. Sullivan. All rights reserved. Tacheo project material. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping tutorial: from survey data to a drafted map</title>
+<meta name="description" content="A step-by-step Topside tutorial: open your survey in CartoTable, bring in scanned field sketches and line them up on stations, add cross sections, and draft the map in Drafting Studio.">
+<meta property="og:title" content="Mapping tutorial: from survey data to a drafted map">
+<meta property="og:description" content="A step-by-step Topside tutorial: open your survey in CartoTable, bring in scanned field sketches and line them up on stations, add cross sections, and draft the map in Drafting Studio.">
+<meta property="og:image" content="https://tacheodevice.com/assets/img/td2-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Tacheo TD-2 cave survey instrument">
+<meta name="twitter:image" content="https://tacheodevice.com/assets/img/td2-share.jpg">
+<link rel="stylesheet" href="assets/site.css?v=b3e6beb5">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#141517">
+<link rel="canonical" href="https://tacheodevice.com/mapping-tutorial.html">
+<meta property="og:url" content="https://tacheodevice.com/mapping-tutorial.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tacheo">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+.tut{max-width:900px}
+.tut .tcon{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:16px 20px;margin:0 0 28px}
+.tut .tcon b{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.tut .tcon ol{margin:8px 0 0;padding-left:22px;columns:2;column-gap:30px}
+.tut h2{font-size:clamp(28px,4vw,38px);margin:54px 0 12px;padding-top:26px;border-top:1px solid var(--rule)}
+.tut h2 span{display:inline-block;background:var(--orange);color:#141517;border-radius:50%;width:36px;height:36px;line-height:36px;text-align:center;font-size:20px;font-style:normal;margin-right:10px;vertical-align:3px}
+.tut h3{margin:26px 0 6px}
+.tut p{margin:10px 0}
+.tut ul,.tut ol.tsteps{padding-left:24px}
+.tut li{margin:7px 0}
+.tut a{color:var(--ink)}
+.tut .ui{font-weight:600;background:#33363b;border:1px solid var(--rule);border-radius:3px;padding:0 6px;white-space:nowrap;font-size:.94em}
+.tut kbd{font:600 13px var(--mono);background:var(--deck);border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:1px 6px}
+.tut figure{margin:18px 0 24px}
+.tut figure img{width:100%;border:1px solid var(--rule);border-radius:4px;background:#fff}
+.tut figure.small img{max-width:380px}
+.tut figcaption{font-size:14px;color:var(--ink2);margin-top:7px}
+.tut .note,.tut .tip{background:var(--panel);border-left:4px solid var(--orange);border-radius:3px;padding:12px 16px;margin:16px 0}
+.tut .tip{border-left-color:var(--cyan)}
+.tut table{border-collapse:collapse;width:100%;margin:12px 0;font-size:16px}
+.tut th,.tut td{border:1px solid var(--rule);padding:9px 11px;text-align:left;vertical-align:top}
+.tut th{background:var(--deck);font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.tut .ver{color:var(--ink2);font-size:14px;margin-top:40px}
+@media(max-width:640px){.tut .tcon ol{columns:1}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="index.html" aria-label="Tacheo home"><i aria-hidden="true"></i><span>TACHEO<sup class="tm">™</sup></span></a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="tacheo.html">TD-2</a></li>
+        <li><a href="topside.html">Desktop</a></li>
+        <li><a href="cartotable.html">CartoTable</a></li>
+        <li><a href="phone.html">Phone app</a></li>
+        <li><a href="shop.html">Shop</a></li>
+        <li><a href="support.html" class="on" aria-current="page">Support</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+    <div class="hright">
+      <a class="btn" href="download.html">Download</a>
+      <details class="mnav"><summary aria-label="Menu">Menu</summary>
+        <ul>
+          <li><a href="tacheo.html">TD-2</a></li>
+          <li><a href="topside.html">Desktop</a></li>
+          <li><a href="cartotable.html">CartoTable</a></li>
+          <li><a href="phone.html">Phone app</a></li>
+          <li><a href="shop.html">Shop</a></li>
+          <li><a href="support.html" class="on" aria-current="page">Support</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="download.html">Download</a></li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="pagehead short">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Topside tutorial</p>
+      <h1>Survey to map</h1>
+      <p class="sub">How to open your survey, bring in your field sketches, add cross sections and draft the map in Topside. Every button named here is the one on your screen.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap tut">
+<div class="tcon"><b>In this tutorial</b>
+<ol>
+<li><a href="#need">What you need</a></li>
+<li><a href="#open">Open the survey in CartoTable</a></li>
+<li><a href="#sketches">Get your sketches onto the computer</a></li>
+<li><a href="#start">Start the map in Drafting Studio</a></li>
+<li><a href="#lineup">Line a sketch up on its stations</a></li>
+<li><a href="#sections">Cross sections</a></li>
+<li><a href="#draft">Draft and export</a></li>
+<li><a href="#books">Many pages or rough sketches: Sketch overlay</a></li>
+<li><a href="#faq">Common questions</a></li>
+</ol></div>
+
+<p>The example is a made-up cave, Echo Hollow, with two trips and 20 stations. Your screen will show your own cave, and the steps are the same.</p>
+
+<h2 id="need"><span>1</span>What you need</h2>
+<ul>
+<li><b>Topside on a Windows computer.</b> It holds both programs used here: <b>CartoTable</b>, which works out the survey, and <b>Drafting Studio</b>, where you draw the map. CartoTable runs on Windows for now.</li>
+<li><b>Your survey data.</b> A trip sent from the Topside phone app or downloaded from a Tacheo, or a file from another program: Walls (.wpj, .srv), Compass (.mak, .dat), Survex (.svx) or Therion (.th).</li>
+<li><b>Your sketches.</b> Either drawn in the phone app, or paper field-book pages that you scan or photograph.</li>
+</ul>
+
+<h2 id="open"><span>2</span>Open the survey in CartoTable</h2>
+<ol class="tsteps">
+<li>On Topside's first screen open <span class="ui">CartoTable</span> and open your survey file or project.</li>
+<li>Press <span class="ui">Compile</span>. CartoTable closes the loops and draws the line plot.</li>
+<li>Follow the numbered steps along the top of the window. Each one names what is still to do, for example <span class="ui">Step 4: Place it on the map</span>, with a button that does it.</li>
+<li>In the left rail, under <b>Map and Draw</b>, open <span class="ui">Plan &amp; profile</span> and look the line plot over. A shot that points the wrong way is far easier to fix now than after you have drawn walls round it.</li>
+</ol>
+<div class="tip">A map is only as good as its line plot. If the Data clinic lists anything that needs attention, deal with it before you draft.</div>
+
+<h2 id="sketches"><span>3</span>Get your sketches onto the computer</h2>
+<table>
+<tr><th>Your sketch is</th><th>What to do</th></tr>
+<tr><td>Drawn in the Topside phone app (<b>Survey and sketch</b>)</td><td>On the trip's page tap <span class="ui">Send to my computer</span>. The survey, the plan and profile sketches and the cross sections all go to Topside together (pair the phone once with <b>Connect a phone</b> on Topside's first screen). Phone sketches are already on their stations, so there is nothing to line up.</td></tr>
+<tr><td>On paper, and you have your phone</td><td>In the phone app tap <span class="ui">Scan sketches and data</span> on Home. Pick the cave and trip, choose <b>Sketches</b>, and hold the camera over each page. <span class="ui">Done</span> makes one PDF and offers to send it to your computer.</td></tr>
+<tr><td>On paper, scanned or photographed some other way</td><td>Save each page as a PNG or JPG. Shoot it square-on in even light, with the station names readable.</td></tr>
+<tr><td>A TopoDroid or Therion sketch (.th2)</td><td>In CartoTable press <kbd>Ctrl</kbd>+<kbd>K</kbd>, type <b>th2</b> and pick <span class="ui">Bring in a TopoDroid or Therion sketch (.th2)</span>. It is placed by its station points.</td></tr>
+</table>
+<figure class="small"><img loading="lazy" src="assets/img/tutorial/book-page.jpg" alt="A pencil sketch of a cave passage on grid paper with station marks A1 to A8">
+<figcaption>The example field-book page. It is turned on the paper and has no fixed scale, which is normal. The station marks are all Topside needs.</figcaption></figure>
+
+<h2 id="start"><span>4</span>Start the map in Drafting Studio</h2>
+<ol class="tsteps">
+<li>On Topside's first screen open <span class="ui">Drafting Studio</span>.</li>
+<li>Under <b>Start something new</b> pick <span class="ui">A cave in CartoTable</span> and choose your cave. For a new cave you can pick <span class="ui">Cave project (.ctproj)</span> instead, and Drafting compiles it for you.</li>
+</ol>
+<figure><img loading="lazy" src="assets/img/tutorial/draft-home.jpg" alt="Drafting Studio home page with tiles for starting a new drawing">
+<figcaption>Drafting Studio's home page.</figcaption></figure>
+<ol class="tsteps" start="3">
+<li>The <b>Start drafting</b> box lists the parts of a map it can place for you: line plot, LRUDs, UTM border, profile panel, legend, north arrow, scale bar, lead list and title. Leave them on <span class="ui">Yes</span>, or press <span class="ui">All yes</span>.</li>
+<li>Tick <span class="ui">Show me the guide as well</span>, then press <span class="ui">Start drafting</span>.</li>
+</ol>
+<figure><img loading="lazy" src="assets/img/tutorial/draft-start.jpg" alt="The Start drafting dialog with a Yes or No choice for each map part">
+<figcaption>Anything placed here can be hidden, remade or deleted later from the <b>Map</b> menu.</figcaption></figure>
+<p>The sheet now has the bones of the map on it, and the <b>Guide</b> panel is open at the left. It has five steps: Line plot, Profile panel, Sketches, Drafting and Finish. <span class="ui">Back</span> and <span class="ui">Next</span> move between them. If you close it, <b>Map &gt; Guide…</b> brings it back.</p>
+<div class="tip"><b>Big cave?</b> In CartoTable open <b>Map and Draw &gt; Cartography</b> and split the cave into quadrants with <span class="ui">Draw a quadrant on the plot</span> or <span class="ui">Lay a grid…</span>. Pick a quadrant and choose <b>Draft this one</b> to open only that part in Drafting Studio.</div>
+
+<h2 id="lineup"><span>5</span>Line a sketch up on its stations</h2>
+<p>This is Guide step 3, <b>Sketches</b>.</p>
+<ol class="tsteps">
+<li>Press <span class="ui">Place a sketch scan…</span> and choose the page. It lands on the sheet at any size and angle.</li>
+<li>Click a station mark on the picture.</li>
+<li>Click the same station on the line plot, or type its name in the <b>Station</b> box and press <span class="ui">Use this station</span>.</li>
+</ol>
+<figure><img loading="lazy" src="assets/img/tutorial/guide-3-pick-station.jpg" alt="The guide asking for the station that matches the clicked point, with A1 typed in the Station box">
+<figcaption>First match: the mark for A1 was clicked on the scan, and A1 is typed in the Station box.</figcaption></figure>
+<ol class="tsteps" start="4">
+<li>Do the same for a second station, as far from the first as the page allows. The scan then scales, turns and moves into place by itself.</li>
+</ol>
+<figure><img loading="lazy" src="assets/img/tutorial/guide-3-lined-up.jpg" alt="The scan scaled and rotated to sit on the line plot, with the message Lined up on A1 and A7">
+<figcaption>"Lined up on A1 and A7". <span class="ui">Put back</span> undoes it, and <span class="ui">Line up on 2 stations</span> lets you try a different pair.</figcaption></figure>
+<p>Repeat for every page. Outside the guide the same tools are <b>File &gt; Place image…</b> (<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>P</kbd>) and, in the <b>Map</b> menu, <b>Place a sketch scan and line it up…</b></p>
+<div class="note"><b>If the walls do not sit on the stations.</b> Two stations set the size, turn and position, and the page keeps its own shape. A sketch drawn loosely in the cave will drift between them. Line up on the two stations nearest the part you are tracing and redo it as you move along, or use <a href="#books">Sketch overlay</a>, which can bend the page to fit every station.</div>
+
+<h2 id="sections"><span>6</span>Cross sections</h2>
+<p>There are three ways to get them, and you can mix them on one map.</p>
+<h3>Made for you from the survey</h3>
+<p>Every station that has LRUDs or splays already has a section on the sheet. Where splays were shot round the passage at a station, the outline follows them. Where it has only LRUDs, the size is real and the shape is an assumption.</p>
+<p>To add one between stations pick the <b>Cross section</b> tool (<kbd>K</kbd>) and click in the passage, or drag a cut line across it. It measures wall to wall, takes the shape from the splays or LRUDs of the two stations, and draws the cut line and the leader.</p>
+<figure><img loading="lazy" src="assets/img/tutorial/xsec-tool-armed.jpg" alt="Zoomed view of the scan under the line plot with a cross section drawn beside each station">
+<figcaption>The scan under the line plot, with a section at each station. Each has its station name and a height bar.</figcaption></figure>
+<h3>Measured in the cave with a Tacheo</h3>
+<p>On the unit choose <b>Tools &gt; Cross section</b> and shoot the walls, floor and ceiling round the station. Measured sections come in by themselves with the shot download and with trips from the phone, and they are placed at their station. In CartoTable, <b>Map and Draw &gt; Cross sections</b> lists them, with <span class="ui">Put at a station…</span> to place one by hand and <span class="ui">Take out of this cave</span> for one that does not belong.</p>
+<figure><img loading="lazy" src="assets/img/tutorial/ct-cross-sections.png" alt="CartoTable's Cross sections page listing each station's section with its width and height">
+<figcaption>CartoTable's Cross sections page. The table gives each section's width and height from the survey. <span class="ui">Save plate (SVG)</span> writes them all to one sheet.</figcaption></figure>
+<h3>Traced from your sketch</h3>
+<p>Place the page that holds your sketched sections the same way as a plan sketch, then trace each one with the <b>Wall</b> brush. A hand-drawn section shows what the numbers cannot: ledges, undercuts, breakdown and sediment.</p>
+<div class="note"><b>A section has to agree with its LRUDs.</b> Check each traced section against the <b>Width x height</b> column on CartoTable's Cross sections page and resize it to match. If the sketch and the numbers disagree badly, one of them is wrong, and it is worth finding out which before the map is printed.</div>
+<p><b>How many?</b> Put one wherever the passage changes character: a junction, a change in width or height, the top and bottom of a drop. Along a passage that stays the same, one every 25 to 50 ft is plenty.</p>
+
+<h2 id="draft"><span>7</span>Draft and export</h2>
+<p>Guide step 4, <b>Drafting</b>, has a button for each kind of line: <span class="ui">Walls</span>, <span class="ui">Floor steps</span>, <span class="ui">Floor fills</span>, <span class="ui">Symbols</span> and <span class="ui">Rock fall</span>. Work in that order.</p>
+<figure><img loading="lazy" src="assets/img/tutorial/guide-4-drafting.jpg" alt="Guide step 4 with buttons for Walls, Floor steps, Floor fills, Symbols and Rock fall and a slider for how see-through the scans are">
+<figcaption>Guide step 4. The <b>Scans see-through</b> slider fades the scan so your own lines stand out.</figcaption></figure>
+<ul>
+<li>Trace the walls over the scan first. Line ends snap to each other, so a wall drawn in several strokes closes up.</li>
+<li>Then floor steps and ledges, then the floor fills (mud, sand, water, breakdown), then symbols. Fills snap to the walls.</li>
+<li>The <b>Brushes</b>, <b>Swatches</b> and <b>Symbols</b> panes on the right hold the standard cave set. The <b>Layers</b> pane hides and shows each part.</li>
+<li>The wheel scrolls the sheet, <kbd>Alt</kbd>+wheel zooms, and holding <kbd>Space</kbd> while you drag pans.</li>
+<li>For a clean, dark scan, <b>Object &gt; Trace the picked image…</b> turns the pencil into vector shapes in one go. <b>Crop the picked image…</b> trims a page down to the part you need.</li>
+</ul>
+<p>Guide step 5, <b>Finish</b>, lists the map parts so you can check them, then offers <span class="ui">Export SVG</span>, <span class="ui">Export PNG</span> and <span class="ui">Save a copy (.ctsurvey)</span>. For a print-ready sheet use <b>File &gt; Export PDF (artboard size)</b>, with the sheet size set in <b>File &gt; Artboard size…</b></p>
+<figure><img loading="lazy" src="assets/img/tutorial/guide-5-finish.jpg" alt="Guide step 5 listing each map part with Redo, Hide and Delete, and the export buttons">
+<figcaption>Guide step 5. The grid overlay never goes into an export.</figcaption></figure>
+<div class="tip">When the survey changes later, open the cave again from CartoTable. Drawing it again keeps what you drew.</div>
+
+<h2 id="books"><span>8</span>Many pages or rough sketches: Sketch overlay</h2>
+<p>CartoTable has its own sketch tool for laying whole field books under the survey. Use it when you have many pages, when a sketch is too loose for a two-station fit, or when you want the placed pages as files for Illustrator or Inkscape. It is in the left rail under <b>Map and Draw &gt; Sketch overlay</b>.</p>
+<figure><img loading="lazy" src="assets/img/tutorial/ct-sketch-overlay.png" alt="CartoTable's Sketch overlay page with buttons for adding a scanned page and choosing how to lay it on the survey">
+<figcaption>CartoTable's Sketch overlay page.</figcaption></figure>
+<ol class="tsteps">
+<li>Press <span class="ui">Add a scanned page</span>, or <span class="ui">From a trip's book pages…</span> for pages already attached to a trip.</li>
+<li>Press <span class="ui">Mark stations</span> and mark at least two stations on the page. <span class="ui">Try placing automatically</span> has a go without you.</li>
+<li>Choose how the page is laid on the survey:
+<table>
+<tr><th>Choice</th><th>What it does</th></tr>
+<tr><td><b>Whole sheet (recommended)</b></td><td>Moves, turns and scales the page. Nothing is bent, so every note stays readable.</td></tr>
+<tr><td><b>Smooth bend</b>, <b>Station by station</b>, <b>Shingle per leg</b></td><td>Bend or cut the page so that every marked station lands exactly on the survey.</td></tr>
+<tr><td><b>Steady bend (rough sketches)</b></td><td>Bends the page but limits the stretch, for sketches that were drawn loosely.</td></tr>
+<tr><td><b>Strips (several drawings)</b></td><td>For a page that holds more than one drawing.</td></tr>
+</table></li>
+<li><span class="ui">Show on the plan</span> puts the page under the line plot. <span class="ui">Check placed pages</span> looks over the ones you have placed.</li>
+<li><span class="ui">Export the placed sketches…</span> saves the placed pages to draft over.</li>
+</ol>
+<p>The scan itself is never changed. <span class="ui">Read with Claude</span> is optional: it reads the station names off the page for you, and needs your own AI key (<span class="ui">Choose the AI…</span>). Everything else on the page works without it.</p>
+
+<h2 id="faq"><span>9</span>Common questions</h2>
+<h3>My scan came in sideways and far too big.</h3>
+<p>That is expected. Size and angle are set when you line it up on two stations.</p>
+<h3>The station names on my sketch are not the names in the data.</h3>
+<p>Type the name as it is in the survey. If a prefix was added when the trip was entered, include it.</p>
+<h3>A cross section is at the wrong station, or is not from this cave.</h3>
+<p>In CartoTable's Cross sections page use <span class="ui">Put at a station…</span> or <span class="ui">Take out of this cave</span>. <span class="ui">Bring back taken-out ones</span> undoes that.</p>
+<h3>Can I finish the map in Illustrator or Inkscape?</h3>
+<p>Yes. <b>File &gt; Export plan or profile as SVG</b> in Drafting Studio, or <span class="ui">Export the placed sketches…</span> and <span class="ui">Save plate (SVG)</span> in CartoTable, all give you files to carry on with. You can also paste Illustrator art straight into Drafting Studio with <kbd>Ctrl</kbd>+<kbd>V</kbd>.</p>
+<h3>Where is the step-by-step help inside the program?</h3>
+<p>In Drafting Studio, <b>Map &gt; Guide…</b> In CartoTable, <span class="ui">Help</span> at the bottom of the left rail, or press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you are looking for.</p>
+
+    <p class="ver">Screens are from Topside 1.6.159 and may differ a little in later versions. Echo Hollow is an invented example, not a real cave.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><b>Tacheo</b><a href="tacheo.html">The instrument</a><a href="tacheo.html#specs">Specifications</a><a href="shop.html">Shop</a></div>
+      <div><b>Software</b><a href="topside.html">Desktop</a><a href="cartotable.html">CartoTable</a><a href="phone.html">Phone app</a><a href="download.html">Downloads</a></div>
+      <div><b>Help</b><a href="support.html">Support and FAQ</a><a href="support.html#message">Message Sully</a><a href="https://p0sull02.github.io/cartotable-app/help.html">Phone app help</a><a href="download.html#windows-warning">If Windows warns you</a></div>
+      <div><b>More</b><a href="about.html">About</a><a href="about.html#log">Development log</a><a href="privacy.html">Privacy</a></div>
+    </div>
+    <p>TD-2 is in production design: screen pictures are design renders, and specifications may change before the first run ships. Reading other makers' instruments is in beta. Laser product: do not stare into the beam.</p>
+    <p>© 2026 Phillip M. Sullivan. TACHEO™ is a trademark of Phillip M. Sullivan. CrossTalk, Topside and CartoTable are names used by Phillip M. Sullivan. BRIC, Cavway, DistoX, Disto, SAP, SexyTopo, Walls, Compass, Survex and Therion belong to their owners. Laying sketches on the survey comes from CaveWhere by Philip Schuchardt.</p>
+  </div>
+</footer>
+<script src="assets/config.js?v=9f1004c5"></script>
+<script src="assets/reserve.js?v=a334efca" defer></script>
+</body>
+</html>
