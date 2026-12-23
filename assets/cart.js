@@ -45,7 +45,7 @@
     var rate = 0;
     for (i = 0; i < S.RATES.length; i++) if (oz <= S.RATES[i][0]) { rate = S.RATES[i][1][zone - 1]; break; }
     if (!rate) return null;
-    return { cost: Math.max(Math.ceil(rate * (1 + S.PAD)), td2 * S.TD2_FLOOR), oz: oz, zone: zone };
+    return { cost: Math.max(Math.ceil(rate * (1 + S.PAD)), S.MIN || 0, td2 * S.TD2_FLOOR), oz: oz, zone: zone };
   }
 
   function totals(c, zip, country) {
