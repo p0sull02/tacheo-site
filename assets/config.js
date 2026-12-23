@@ -6,7 +6,7 @@
    true: the Shop shows the "Reserve a Tacheo" button and the extras list. Change this one word to open reservations. */
 window.TACHEO_RESERVATIONS_OPEN = false;
 window.TACHEO_W3F_KEY = '90b9ae25-903a-4e1b-9ab0-059ef89b009b';
-window.TACHEO_FORM_URL = '';
+window.TACHEO_FORM_URL = 'https://script.google.com/macros/s/AKfycbyz0Q374i7xdAfMsC8QtHowcZtl7kdAhC_7E4YxEj8zPLNOM7XxfCENIWczQis6VXnMxA/exec';
 window.tacheoReady = function () { return !!(window.TACHEO_W3F_KEY || (window.TACHEO_FORM_URL || '').indexOf('/exec') > 0); };
 window.tacheoSend = function (d) {
   function line(k, v) { return v ? k + ': ' + v + '\n' : ''; }
