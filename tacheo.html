@@ -13,7 +13,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A Tacheo TD-2 cave survey instrument">
 <meta name="twitter:image" content="https://tacheodevice.com/assets/img/td2-share.jpg">
-<link rel="stylesheet" href="assets/site.css?v=b3e6beb5">
+<link rel="stylesheet" href="assets/site.css?v=a5bd2fbc">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#141517">
 <link rel="canonical" href="https://tacheodevice.com/tacheo.html">
@@ -79,7 +79,7 @@
       <h2>Two instruments, one leg. They check each other.</h2>
       <p class="lead">Survey with two Tacheos and they link up over Bluetooth. Shoot the Frontsight from one station and the Backsight from the next, and the two units compare the pair before either number goes in the book.</p>
       <div class="rows">
-        <div class="row"><span class="k">Agree</span><span class="v">Within 2° and 0.10&nbsp;ft: a <span class="ok">✓</span>. Within 1° on both angles: a <span class="ok">★</span>. Book it and move on.</span></div>
+        <div class="row"><span class="k">Agree</span><span class="v">Within 2° and 0.10&nbsp;ft: a <span class="ok">✓</span>. Within 1° on both angles: a <span style="color:var(--amber)">★</span>. Book it and move on.</span></div>
         <div class="row"><span class="k">Disagree</span><span class="v">An unhappy tone, the bad figure in <span class="bad">red</span>, and which one to check: azimuth, clino or distance.</span></div>
         <div class="row"><span class="k">Roles</span><span class="v">Each unit shows FS or BS on its ready screen. Set one and the partner takes the other.</span></div>
         <div class="row"><span class="k">Teams</span><span class="v">Units ask before they link and show the owner's name and serial number, so two teams 50&nbsp;ft apart never cross wires.</span></div>
@@ -102,47 +102,17 @@
         <div class="unit">
           <p class="who">Unit 1 · FS at A6</p>
           <div class="screen">
-            <svg viewBox="0 0 240 320" role="img" aria-label="Unit 1 screen: Frontsight 123.4 degrees, back bearing 303.4, partner Backsight agrees within 1 degree, star">
-              <rect width="240" height="320" fill="#0B0F14"/>
-              <rect x="10" y="10" width="34" height="18" fill="#ECEAE5"/><text x="27" y="23.5" fill="#0B0F14" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">FS</text>
-              <text x="230" y="24" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="end">86%</text>
-              <text x="12" y="60" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">AZ</text>
-              <text x="228" y="78" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="38" font-weight="700" text-anchor="end">123.4°</text>
-              <text x="12" y="112" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">INC</text>
-              <text x="228" y="122" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" text-anchor="end">−12.2°</text>
-              <text x="12" y="150" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">DIST</text>
-              <text x="228" y="160" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" text-anchor="end">38.62ft</text>
-              <rect x="10" y="182" width="220" height="62" fill="none" stroke="#F2A93B" stroke-width="2"/>
-              <text x="20" y="200" fill="#F2A93B" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">BACK</text>
-              <text x="220" y="234" fill="#F2A93B" font-family="JetBrains Mono, monospace" font-size="38" font-weight="700" text-anchor="end">303.4</text>
-              <text x="12" y="282" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">★ FS/BS 0.2° 0.1°</text>
-              <text x="12" y="304" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="11">A6–A7 · partner TCH-07</text>
-            </svg>
+            <img src="assets/img/screens/td2-crosstalk-fs.webp" loading="lazy" width="960" height="720" alt="Unit 1, the Frontsight unit: 38.62 ft, 123.4 degrees, -12.2 degrees in large figures. Beside them the partner's Backsight, 38.60 ft, 303.6 degrees, +12.3 degrees, with the differences in green. A star and FS/BS 1 degree along the bottom.">
           </div>
         </div>
         <div class="unit">
           <p class="who">Unit 2 · BS at A7</p>
           <div class="screen">
-            <svg viewBox="0 0 240 320" role="img" aria-label="Unit 2 screen: Backsight 303.6 degrees, agrees with the Frontsight within 1 degree, star">
-              <rect width="240" height="320" fill="#0B0F14"/>
-              <rect x="10" y="10" width="34" height="18" fill="#ECEAE5"/><text x="27" y="23.5" fill="#0B0F14" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">BS</text>
-              <text x="230" y="24" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="end">91%</text>
-              <text x="12" y="60" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">AZ</text>
-              <text x="228" y="78" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="38" font-weight="700" text-anchor="end">303.6°</text>
-              <text x="12" y="112" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">INC</text>
-              <text x="228" y="122" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" text-anchor="end">+12.3°</text>
-              <text x="12" y="150" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">DIST</text>
-              <text x="228" y="160" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" text-anchor="end">38.60ft</text>
-              <rect x="10" y="182" width="220" height="62" fill="#14301A" stroke="#7BE08A" stroke-width="2"/>
-              <text x="20" y="200" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">BACKSIGHT</text>
-              <text x="220" y="234" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="30" font-weight="700" text-anchor="end">0.2° off</text>
-              <text x="12" y="282" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">★ FS/BS 0.2° 0.1°</text>
-              <text x="12" y="304" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="11">A6–A7 · partner TCH-06</text>
-            </svg>
+            <img src="assets/img/screens/td2-crosstalk-bs.webp" loading="lazy" width="960" height="720" alt="Unit 2, the Backsight unit: 38.60 ft, 303.6 degrees, +12.3 degrees in large figures. Beside them the partner's Frontsight and the same differences in green, with a star along the bottom.">
           </div>
         </div>
       </div>
-      <p class="scap"><span>Screens are design renders</span><b>Within 1°: ★</b></p>
+      <p class="scap"><span>Screens drawn by the TD-2 firmware, example shot</span><b>Within 1°: ★</b></p>
     </div>
   </div>
 </section>
@@ -150,24 +120,7 @@
   <div class="wrap split">
     <div>
       <div class="screen">
-        <svg viewBox="0 0 320 240" role="img" aria-label="Single-unit screen: a shot of 300.2 degrees caught as a Backsight, 1.3 degrees off the reciprocal">
-          <rect width="320" height="240" fill="#0B0F14"/>
-          <text x="12" y="22" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">A12–A13</text>
-          <text x="308" y="22" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="end">74%</text>
-          <text x="12" y="64" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">AZ</text>
-          <text x="186" y="74" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="40" font-weight="700" text-anchor="end">300.2°</text>
-          <text x="12" y="108" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">INC</text>
-          <text x="186" y="112" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" text-anchor="end">+4.8°</text>
-          <text x="12" y="146" fill="#A7A9AD" font-family="JetBrains Mono, monospace" font-size="12">DIST</text>
-          <text x="186" y="150" fill="#ECEAE5" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" text-anchor="end">22.07ft</text>
-          <rect x="200" y="44" width="110" height="108" fill="#14301A" stroke="#7BE08A" stroke-width="2"/>
-          <text x="210" y="64" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">BACKSIGHT</text>
-          <text x="300" y="106" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="30" font-weight="700" text-anchor="end">1.3°</text>
-          <text x="300" y="140" fill="#7BE08A" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="end">dist ✓</text>
-          <rect x="10" y="176" width="300" height="50" fill="none" stroke="#F2A93B" stroke-width="2"/>
-          <text x="20" y="206" fill="#F2A93B" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">BACK</text>
-          <text x="300" y="215" fill="#F2A93B" font-family="JetBrains Mono, monospace" font-size="32" font-weight="700" text-anchor="end">120.2</text>
-        </svg>
+        <img src="assets/img/screens/td2-backsight.webp" loading="lazy" width="960" height="720" alt="One unit: 22.07 ft, 300.2 degrees, +4.8 degrees, stations A13-A12. An amber BACK box reads 120.2 degrees, and a green tag with a tick reads BS +1.3 degrees.">
       </div>
       <p class="scap"><span>One Tacheo on its own catches a Backsight</span><b>1.3° off</b></p>
     </div>
@@ -175,14 +128,14 @@
       <p class="eyebrow">Every shot</p>
       <h2>The backsight is on the screen before you need it.</h2>
       <ul class="items">
-        <li><b>BACK box.</b> Every shot shows its reciprocal bearing in big amber digits, so the number your partner is looking for is already worked out.</li>
+        <li><b>BACK box.</b> Every leg shows its reciprocal bearing in an amber box, so the number your partner is looking for is already worked out.</li>
         <li><b>Backsight detection.</b> Shoot back within 8° of that reciprocal and Tacheo labels the shot, shows the error in degrees, and checks the distance against the Frontsight to 0.10&nbsp;ft.</li>
         <li><b>FSx3.</b> Three Frontsights within 2° of each other earn a confirming chime.</li>
-        <li><b>LRUDs in one tap.</b> Each is named Up, Down, Left or Right from the last leg, and flagged if it isn't square.</li>
+        <li><b>LRUDs in one press.</b> Hold SHOT for half a second. Each is named Up, Down, Left or Right from the last leg, and flagged if it isn't square.</li>
         <li><b>Station names.</b> Turn on Leg track and every shot is tagged A12–A13, backsights and splays included.</li>
-        <li><b>Steady shots.</b> Hold SHOT for 3 seconds (1.5 to 5, your choice). It beeps when the reading is in and asks for a re-shoot if the unit moved.</li>
+        <li><b>Steady shots.</b> Tap SHOT and take your finger off. A 3-second timer (1.5 to 5, your choice) takes the shot, so pressing the button can't shake it. It beeps when the reading is in and asks if you want to keep it when the unit moved.</li>
         <li><b>Loops that close.</b> Come back to a station and Tacheo checks the loop. Off by more than 1&nbsp;ft, it names the leg most likely to be wrong.</li>
-        <li><b>Warnings that matter.</b> Legs over your limit (50&nbsp;ft unless you change it) get boxed with an extra beep. Steep shots are marked; past 88° it reads VERT.</li>
+        <li><b>Warnings that matter.</b> Legs over your limit (50&nbsp;ft unless you change it) turn orange with an extra beep. Steep shots are marked; past 88° it reads VERT.</li>
       </ul>
     </div>
   </div>
@@ -284,7 +237,7 @@
       <div><b>Help</b><a href="support.html">Support and FAQ</a><a href="support.html#message">Message Sully</a><a href="https://p0sull02.github.io/cartotable-app/help.html">Phone app help</a><a href="download.html#windows-warning">If Windows warns you</a></div>
       <div><b>More</b><a href="about.html">About</a><a href="about.html#log">Development log</a><a href="privacy.html">Privacy</a></div>
     </div>
-    <p>TD-2 is in production design: screen pictures are design renders, and specifications may change before the first run ships. Reading other makers' instruments is in beta. Laser product: do not stare into the beam.</p>
+    <p>TD-2 screen pictures are drawn by its own firmware with example readings. Specifications may change. Reading other makers' instruments is in beta. Laser product: do not stare into the beam.</p>
     <p>© 2026 Phillip M. Sullivan. TACHEO™ is a trademark of Phillip M. Sullivan. CrossTalk, Topside and CartoTable are names used by Phillip M. Sullivan. BRIC, Cavway, DistoX, Disto, SAP, SexyTopo, Walls, Compass, Survex and Therion belong to their owners. Laying sketches on the survey comes from CaveWhere by Philip Schuchardt.</p>
   </div>
 </footer>
