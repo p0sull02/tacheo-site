@@ -2,7 +2,6 @@
    Copyright (C) 2026 Phillip M. Sullivan. */
 (function () {
   var KEY = 'tacheoCart';
-  var MINI_SHIP = 10;
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} badge(); }
   function money(n) { return '$' + n.toLocaleString('en-US'); }
@@ -28,11 +27,31 @@
     save(c);
   }
 
-  function totals(c) {
+  // Shipping estimate from the ZIP (the tables and weights are in config.js). Returns null when it can't be worked out.
+  function shipping(c, zip, country) {
+    var S = window.TACHEO_SHIP; if (!S || !c.length) return null;
+    if (country && !/^(u\.?s\.?a?\.?|united states( of america)?)$/i.test(country.trim())) return null;
+    var m = /^\s*(\d{3})\d{2}(-\d{4})?\s*$/.exec(zip || ''); if (!m) return null;
+    var z3 = +m[1], zone = 0, i;
+    for (i = 0; i < S.ZONES.length; i++) if (z3 >= S.ZONES[i][0] && z3 <= S.ZONES[i][1]) { zone = S.ZONES[i][2]; break; }
+    if (!zone) return null;
+    var oz = 0, td2 = 0;
+    c.forEach(function (it) {
+      var id = String(it.id).split(':')[0], w = it.mini ? S.WEIGHTS_OZ.mini : S.WEIGHTS_OZ[id];
+      if (w == null) w = S.WEIGHTS_OZ.other;
+      oz += w * it.qty; if (id === 'tacheo-td-2') td2 += it.qty;
+    });
+    oz += (!td2 && oz <= S.MAILER_MAX_OZ) ? S.MAILER_OZ : S.BOX_OZ;
+    var rate = 0;
+    for (i = 0; i < S.RATES.length; i++) if (oz <= S.RATES[i][0]) { rate = S.RATES[i][1][zone - 1]; break; }
+    if (!rate) return null;
+    return { cost: Math.max(Math.ceil(rate * (1 + S.PAD)), td2 * S.TD2_FLOOR), oz: oz, zone: zone };
+  }
+
+  function totals(c, zip, country) {
     var sub = c.reduce(function (a, i) { return a + i.price * i.qty; }, 0);
-    var hasMini = c.some(function (i) { return i.mini; });
-    var hasOther = c.some(function (i) { return !i.mini; });
-    return { sub: sub, ship: hasMini ? MINI_SHIP : 0, shipTbc: hasOther };
+    var s = shipping(c, zip, country);
+    return { sub: sub, ship: s ? s.cost : 0, shipTbc: !s, shipInfo: s };
   }
 
   // Shop page: wire the Add to cart buttons.
@@ -87,10 +106,12 @@
         '<button type="button" data-dec="' + idx + '" aria-label="Fewer">−</button> ' + i.qty + ' <button type="button" data-inc="' + idx + '" aria-label="More">+</button> ' +
         money(i.price * i.qty) + ' <button type="button" data-rm="' + idx + '" aria-label="Remove ' + esc(i.name) + '">✕</button></span></div>';
     }).join('');
-    var t = totals(c);
-    document.getElementById('carttotals').innerHTML = 'Items ' + money(t.sub) + '<br>Shipping ' +
-      (t.ship ? money(t.ship) : '') + (t.shipTbc ? (t.ship ? ' for the minis; ' : '') + 'confirmed by email for the rest' : '') +
-      '<br><b>Total ' + money(t.sub + t.ship) + (t.shipTbc ? ' + shipping for non-mini items' : '') + '</b>';
+    var zipEl = form && form.querySelector('[name=zip]'), ctyEl = form && form.querySelector('[name=country]');
+    var zip = zipEl ? zipEl.value.trim() : '', t = totals(c, zip, ctyEl ? ctyEl.value : '');
+    var shipLine = t.shipInfo ? money(t.ship) + ' <span class="muted">(USPS Ground Advantage to ' + esc(zip) + ')</span>'
+      : (zip ? 'confirmed by email for this address' : '<span class="muted">enter your ZIP code below to see it</span>');
+    document.getElementById('carttotals').innerHTML = 'Items ' + money(t.sub) + '<br>Shipping ' + shipLine +
+      '<br><b>Total ' + money(t.sub + t.ship) + (t.shipInfo ? '' : ' + shipping') + '</b>';
   }
   if (list) {
     list.addEventListener('click', function (ev) {
@@ -104,6 +125,7 @@
     render();
   }
   if (form) {
+    form.addEventListener('input', function (ev) { if (/^(zip|country)$/.test(ev.target.name)) render(); });
     var opened = Date.now(), status = document.getElementById('cstatus');
     function say(t, k) { status.textContent = t; status.className = 'rstatus ' + (k || ''); }
     form.addEventListener('submit', function (ev) {
@@ -116,7 +138,7 @@
         address: { line1: g('line1'), line2: g('line2'), city: g('city'), state: g('state'), zip: g('zip'), country: g('country') },
         shipTo: [g('line1'), g('line2'), g('city'), g('state'), g('zip'), g('country')].filter(Boolean).join(', '),
         notes: g('notes'), items: c.map(function (i) { return { name: i.name, qty: i.qty, each: i.price }; }) };
-      var t = totals(c); d.itemsTotal = t.sub; d.shipping = t.ship; d.shippingToConfirm = t.shipTbc; d.estimate = money(t.sub + t.ship);
+      var t = totals(c, g('zip'), g('country')); if (t.shipInfo) d.shippingNote = 'USPS Ground Advantage estimate, zone ' + t.shipInfo.zone + ', ' + t.shipInfo.oz + ' oz packed, incl. 10%'; d.itemsTotal = t.sub; d.shipping = t.ship; d.shippingToConfirm = t.shipTbc; d.estimate = money(t.sub + t.ship);
       if (!d.name) return say('Please add your name.', 'bad');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return say('Please check your email address.', 'bad');
       if (d.phone.replace(/\D/g, '').length < 10) return say('Please add a phone number.', 'bad');
