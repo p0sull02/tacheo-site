@@ -5,6 +5,8 @@
 /* TD-2 reservations switch. false: the Shop shows "Reservations open late February 2027" and no TD-2 can be ordered.
    true: the Shop shows the "Reserve a Tacheo" button and the extras list. Change this one word to open reservations. */
 window.TACHEO_RESERVATIONS_OPEN = false;
+/* Units in stock: the most of each that one cart can hold. Update the number here and the "left" label in shop.html. */
+window.TACHEO_STOCK = { 'tacheo-td1-u': 3 };
 window.TACHEO_W3F_KEY = '90b9ae25-903a-4e1b-9ab0-059ef89b009b';
 window.TACHEO_FORM_URL = 'https://script.google.com/macros/s/AKfycbyz0Q374i7xdAfMsC8QtHowcZtl7kdAhC_7E4YxEj8zPLNOM7XxfCENIWczQis6VXnMxA/exec';
 /* Shipping estimate, worked out in the browser from the customer's ZIP. No carrier account or key is needed.
@@ -15,7 +17,7 @@ window.TACHEO_FORM_URL = 'https://script.google.com/macros/s/AKfycbyz0Q374i7xdAf
    replace them when USPS changes prices. WEIGHTS are estimates in ounces: correct them from a kitchen scale any time. */
 window.TACHEO_SHIP = {
   PAD: 0.10,
-  WEIGHTS_OZ: { mini: 0.5, 'custom-name': 0.5, 'td-2-bumper': 2, 'extended-range': 3, 'custom-accent-colours': 0, 'tacheo-td-2': 16, other: 4 },
+  WEIGHTS_OZ: { mini: 0.5, 'custom-name': 0.5, 'td-2-bumper': 2, 'extended-range': 3, 'custom-accent-colours': 0, 'tacheo-td-2': 16, 'tacheo-td1-u': 16, other: 4 },
   MAILER_OZ: 1,      // padded mailer, used when the goods weigh MAILER_MAX_OZ or less and there is no TD-2
   MAILER_MAX_OZ: 6,
   BOX_OZ: 5,         // small box and padding, used otherwise

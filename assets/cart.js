@@ -21,9 +21,13 @@
     b.hidden = n === 0 && !/checkout/.test(location.pathname);
   }
 
+  // No more of an item in the cart than there are in stock (TACHEO_STOCK in config.js).
+  function cap(c) { var S = window.TACHEO_STOCK || {}; c.forEach(function (i) { if (S[i.id] != null && i.qty > S[i.id]) i.qty = S[i.id]; }); }
+
   function add(id, name, price, mini) {
     var c = load(), f = c.filter(function (i) { return i.id === id; })[0];
     if (f) f.qty++; else c.push({ id: id, name: name, price: price, mini: !!mini, qty: 1 });
+    cap(c);
     save(c);
   }
 
@@ -39,7 +43,7 @@
     c.forEach(function (it) {
       var id = String(it.id).split(':')[0], w = it.mini ? S.WEIGHTS_OZ.mini : S.WEIGHTS_OZ[id];
       if (w == null) w = S.WEIGHTS_OZ.other;
-      oz += w * it.qty; if (id === 'tacheo-td-2') td2 += it.qty;
+      oz += w * it.qty; if (id === 'tacheo-td-2' || id === 'tacheo-td1-u') td2 += it.qty;
     });
     oz += (!td2 && oz <= S.MAILER_MAX_OZ) ? S.MAILER_OZ : S.BOX_OZ;
     var rate = 0;
@@ -87,6 +91,12 @@
   });
   // While reservations are closed, a TD-2 left in an old cart can't be ordered.
   if (!resOpen) { var kept = load().filter(function (i) { return i.id !== 'tacheo-td-2'; }); if (kept.length !== load().length) save(kept); }
+  // "Order a TD1-U": the click above has put it in the cart; show the add-ons box. Its big button opens the list.
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-reveal], [data-toggle]'); if (!t) return;
+    if (t.dataset.toggle) { var ex = document.getElementById(t.dataset.toggle); ex.hidden = !ex.hidden; t.setAttribute('aria-expanded', String(!ex.hidden)); return; }
+    var box = document.getElementById(t.dataset.reveal); if (box) { box.hidden = false; box.scrollIntoView({ block: 'nearest' }); }
+  });
   // "Reserve a Tacheo": the click above has put the TD-2 in the cart; now offer the extras.
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest && ev.target.closest('[data-reserve], #extras-toggle');
@@ -121,7 +131,7 @@
     list.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       var c = load(), k;
-      if (b.dataset.inc != null) c[+b.dataset.inc].qty++;
+      if (b.dataset.inc != null) { c[+b.dataset.inc].qty++; cap(c); }
       else if (b.dataset.dec != null) { k = +b.dataset.dec; c[k].qty--; if (c[k].qty < 1) c.splice(k, 1); }
       else if (b.dataset.rm != null) c.splice(+b.dataset.rm, 1);
       save(c); render();
