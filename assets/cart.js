@@ -76,6 +76,10 @@
   var OUT = ['impact-case'];
   (function () { var c = load(), k = c.filter(function (i) { return OUT.indexOf(i.id) < 0; }); if (k.length !== c.length) save(k); })();
 
+  // Minis are $5 each: a mini saved in a cart at an older price is repriced.
+  var MINI_PRICE = 5;
+  (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.mini && i.price !== MINI_PRICE) { i.price = MINI_PRICE; ch = true; } }); if (ch) save(c); })();
+
   // TD-2 reservations: show the open or the closed version of each block (the switch is in config.js).
   var resOpen = !!window.TACHEO_RESERVATIONS_OPEN;
   Array.prototype.forEach.call(document.querySelectorAll('[data-res]'), function (el) {
