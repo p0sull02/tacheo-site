@@ -66,7 +66,7 @@
     var gross = c.reduce(function (a, i) { return a + i.price * i.qty; }, 0);
     var b = bundle(c), sub = gross - b.off;
     var s = shipping(c, zip, country);
-    var inst = c.some(function (i) { var id = String(i.id).split(':')[0]; return id === 'tacheo-td-2' || id === 'tacheo-td1-u'; });
+    var inst = c.some(function (i) { var id = String(i.id).split(':')[0]; return id === 'tacheo-td-2' || id === 'tacheo-td1-u' || id === 'td-2-impact-case'; });
     var free = !!(s && !inst && DEALS.FREE_SHIP_OVER && sub > DEALS.FREE_SHIP_OVER);
     return { gross: gross, off: b.off, bundle: b, sub: sub, ship: s && !free ? s.cost : 0, shipTbc: !s, shipInfo: s, free: free };
   }
