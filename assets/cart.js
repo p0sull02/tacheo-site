@@ -100,6 +100,9 @@
   // The bumper went from $35 to $49: reprice one saved in a cart before that.
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.id === 'td-2-bumper' && i.price !== 49) { i.price = 49; ch = true; } }); if (ch) save(c); })();
 
+  // The custom name went from $35 to $25 (its id carries the lettering, "custom-name:TEXT"): reprice one saved before that.
+  (function () { var c = load(), ch = false; c.forEach(function (i) { if (/^custom-name(:|$)/.test(i.id) && i.price !== 25) { i.price = 25; ch = true; } }); if (ch) save(c); })();
+
   // TD-2 reservations: show the open or the closed version of each block (the switch is in config.js).
   var resOpen = !!window.TACHEO_RESERVATIONS_OPEN;
   Array.prototype.forEach.call(document.querySelectorAll('[data-res]'), function (el) {
