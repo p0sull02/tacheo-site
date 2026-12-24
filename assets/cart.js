@@ -84,6 +84,13 @@
       if (st) st.textContent = '';
       id += ':' + txt; name += ': "' + txt + '"'; inp.value = '';
     }
+    // The mini survey book takes an optional caving club name for its back cover (minibook.js), one line per name.
+    if (b.dataset.cartClub) {
+      var box = document.getElementById(b.dataset.cartClub), msg = b.closest('.card').querySelector('.rstatus');
+      var club = window.tacheoClubName ? window.tacheoClubName(box.value) : { name: box.value.trim().toUpperCase() };
+      if (club.error) { msg.textContent = club.error; msg.className = 'rstatus bad'; box.focus(); return; }
+      if (club.name) { id += ':' + club.name; name += ', back: "' + club.name + '"'; box.value = ''; box.dispatchEvent(new Event('input')); }
+    }
     add(id, name, Number(b.dataset.price), b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
     setTimeout(function () { b.textContent = t; }, 1200);
