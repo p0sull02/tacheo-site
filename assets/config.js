@@ -37,7 +37,7 @@ window.tacheoSend = function (d) {
   function fail(e) { return { ok: false, error: (e && e.message) || 'network' }; }
   var sends = [];
   if (window.TACHEO_W3F_KEY) {
-    var kind = d.kind === 'order' ? 'ORDER' : d.kind === 'reservation' ? 'RESERVATION' : 'MESSAGE';
+    var kind = d.kind === 'order' ? 'ORDER' : d.kind === 'reservation' ? 'RESERVATION' : /^STOCK ALERT:/.test(d.notes || '') ? 'STOCK ALERT' : 'MESSAGE';
     var m = line('Name', d.name) + line('Email', d.email) + line('Phone', d.phone) + line('Ship to', d.shipTo);
     if (d.items) m += '\nItems:\n' + d.items.filter(function (i) { return i.each >= 0; }).map(function (i) { return '  ' + i.qty + ' x ' + i.name + ' @ $' + i.each; }).join('\n') +
       (d.discount ? '\nItems before discount: $' + d.itemsBeforeDiscount + '\n' + d.discountNote + ': -$' + d.discount : '') +
