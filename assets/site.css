@@ -396,3 +396,11 @@ footer .fcols a:hover{text-decoration:underline}
 /* download page: phone apps and the "comes with Tacheo" notes */
 .plat .steps{margin-top:10px;font-size:14.5px}
 .plat .note{color:var(--ink2);font-size:14px;margin:8px 0 0}
+
+/* "Notify me" signup under a product that can't be ordered yet. */
+.notify{margin-top:22px;padding:18px 20px;border:1px solid var(--rule);border-radius:6px;max-width:560px}
+.notify h3{margin:0 0 4px}
+.notify .muted{font-size:15px;margin:0}
+.notify .rform{margin-top:14px;gap:12px}
+.notify .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.notify .row{grid-template-columns:1fr}}
