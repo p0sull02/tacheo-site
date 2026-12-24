@@ -3,7 +3,7 @@
    Copyright (C) 2026 Phillip M. Sullivan. */
 (function () {
   // Paste the web app address from "Tacheo website - set up once.txt" (it ends in /exec).
-  var PRICE = 380;
+  var PRICE = 399;
   var opened = Date.now();
 
   function $(f, sel) { return f.querySelector(sel); }

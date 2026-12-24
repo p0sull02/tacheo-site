@@ -39,17 +39,18 @@
     var z3 = +m[1], zone = 0, i;
     for (i = 0; i < S.ZONES.length; i++) if (z3 >= S.ZONES[i][0] && z3 <= S.ZONES[i][1]) { zone = S.ZONES[i][2]; break; }
     if (!zone) return null;
-    var oz = 0, td2 = 0;
+    var oz = 0, td2 = 0, td1 = 0;
     c.forEach(function (it) {
       var id = String(it.id).split(':')[0], w = it.mini ? S.WEIGHTS_OZ.mini : S.WEIGHTS_OZ[id];
       if (w == null) w = S.WEIGHTS_OZ.other;
-      oz += w * it.qty; if (id === 'tacheo-td-2' || id === 'tacheo-td1-u') td2 += it.qty;
+      oz += w * it.qty; if (id === 'tacheo-td-2') td2 += it.qty; else if (id === 'tacheo-td1-u') td1 += it.qty;
     });
-    oz += (!td2 && oz <= S.MAILER_MAX_OZ) ? S.MAILER_OZ : S.BOX_OZ;
+    oz += (!td2 && !td1 && oz <= S.MAILER_MAX_OZ) ? S.MAILER_OZ : S.BOX_OZ;
+    if (td2) return { cost: td2 * S.TD2_FLAT + td1 * S.TD1U_FLOOR, oz: oz, zone: zone, flat: true };
     var rate = 0;
     for (i = 0; i < S.RATES.length; i++) if (oz <= S.RATES[i][0]) { rate = S.RATES[i][1][zone - 1]; break; }
     if (!rate) return null;
-    return { cost: Math.max(Math.ceil(rate * (1 + S.PAD)), S.MIN || 0, td2 * S.TD2_FLOOR), oz: oz, zone: zone };
+    return { cost: Math.max(Math.ceil(rate * (1 + S.PAD)), S.MIN || 0, td1 * S.TD1U_FLOOR), oz: oz, zone: zone };
   }
 
   // Deals (TACHEO_DEALS in config.js): every 3 minis, any mix, cost $12 together; US orders over $25 ship free.
@@ -96,6 +97,9 @@
   var MINI_PRICE = 5;
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.mini && i.price !== MINI_PRICE) { i.price = MINI_PRICE; ch = true; } }); if (ch) save(c); })();
 
+  // The bumper went from $35 to $49: reprice one saved in a cart before that.
+  (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.id === 'td-2-bumper' && i.price !== 49) { i.price = 49; ch = true; } }); if (ch) save(c); })();
+
   // TD-2 reservations: show the open or the closed version of each block (the switch is in config.js).
   var resOpen = !!window.TACHEO_RESERVATIONS_OPEN;
   Array.prototype.forEach.call(document.querySelectorAll('[data-res]'), function (el) {
@@ -136,6 +140,7 @@
     var zip = zipEl ? zipEl.value.trim() : '', t = totals(c, zip, ctyEl ? ctyEl.value : '');
     var over = DEALS.FREE_SHIP_OVER ? ' <span class="muted">(orders over ' + money(DEALS.FREE_SHIP_OVER) + ')</span>' : '';
     var shipLine = t.free ? '<b>Free</b>' + over
+      : t.shipInfo && t.shipInfo.flat ? money(t.ship) + ' <span class="muted">(flat ' + money(window.TACHEO_SHIP.TD2_FLAT) + ' per TD-2)</span>'
       : t.shipInfo ? money(t.ship) + ' <span class="muted">(USPS Ground Advantage to ' + esc(zip) + ')</span>'
       : (zip ? 'confirmed by email for this address' : '<span class="muted">enter your ZIP code below to see it</span>');
     var q = DEALS.MINI_BUNDLE_QTY, hint = '';
@@ -170,6 +175,7 @@
         shipTo: [g('line1'), g('line2'), g('city'), g('state'), g('zip'), g('country')].filter(Boolean).join(', '),
         notes: g('notes'), items: c.map(function (i) { return { name: i.name, qty: i.qty, each: i.price }; }) };
       var t = totals(c, g('zip'), g('country')); if (t.free) d.shippingNote = 'free shipping, order over ' + money(DEALS.FREE_SHIP_OVER) + '; USPS Ground Advantage estimate ' + money(t.shipInfo.cost) + ', zone ' + t.shipInfo.zone + ', ' + t.shipInfo.oz + ' oz packed';
+      else if (t.shipInfo && t.shipInfo.flat) d.shippingNote = 'flat TD-2 shipping, ' + t.shipInfo.oz + ' oz packed, zone ' + t.shipInfo.zone;
       else if (t.shipInfo) d.shippingNote = 'USPS Ground Advantage estimate, zone ' + t.shipInfo.zone + ', ' + t.shipInfo.oz + ' oz packed, incl. 10%';
       if (t.off) { d.itemsBeforeDiscount = t.gross; d.discount = t.off; d.discountNote = t.bundle.note; d.items.push({ name: t.bundle.note + ' (discount)', qty: 1, each: -t.off }); }
       d.freeShipping = t.free; d.itemsTotal = t.sub; d.shipping = t.ship; d.shippingToConfirm = t.shipTbc; d.estimate = money(t.sub + t.ship);
