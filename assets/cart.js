@@ -53,7 +53,7 @@
     return { cost: Math.max(Math.ceil(rate * (1 + S.PAD)), S.MIN || 0, td1 * S.TD1U_FLOOR), oz: oz, zone: zone };
   }
 
-  // Deals (TACHEO_DEALS in config.js): every 3 minis, any mix, cost $12 together; US orders over $25 ship free.
+  // Deals (TACHEO_DEALS in config.js): a mini bundle (off since minis went to $3 each); US orders over $25 ship free.
   var DEALS = window.TACHEO_DEALS || {};
   function bundle(c) {
     var q = DEALS.MINI_BUNDLE_QTY, p = DEALS.MINI_BUNDLE_PRICE; if (!q || !p) return { sets: 0, off: 0 };
@@ -93,8 +93,8 @@
   var OUT = ['impact-case', 'tacheo-td1-u'];
   (function () { var c = load(), k = c.filter(function (i) { return OUT.indexOf(i.id) < 0; }); if (k.length !== c.length) save(k); })();
 
-  // Minis are $5 each: a mini saved in a cart at an older price is repriced.
-  var MINI_PRICE = 5;
+  // Minis are $3 each: a mini saved in a cart at an older price is repriced.
+  var MINI_PRICE = 3;
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.mini && i.price !== MINI_PRICE) { i.price = MINI_PRICE; ch = true; } }); if (ch) save(c); })();
 
   // The bumper went from $35 to $49: reprice one saved in a cart before that.
