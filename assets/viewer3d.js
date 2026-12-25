@@ -3,7 +3,7 @@
    The models are simplified outside shells for looking at, not the design files.
    Copyright (C) 2026 Phillip M. Sullivan. */
 (function () {
-  var V = 'a1ae5a4d';           // change when any file in assets/3d/ or viewer3d-engine.js changes
+  var V = '2323f5e0';           // change when any file in assets/3d/ or viewer3d-engine.js changes
   var ACCENTS = [['Orange', '#f0540f'], ['Blue', '#185cd6'], ['Green', '#289e3e'], ['Red', '#c8161c'],
     ['Yellow', '#f5c40a'], ['Pink', '#ec4896'], ['Black', '#18181a'], ['Purple', '#702cbe']];
   // f: model file, t: title, az/el: starting side and height in degrees, d: distance, at: point to look at, colours: show the accent swatches, looks: [button, model file] choices
@@ -13,6 +13,7 @@
     'name-coupon': { t: 'Custom name coupon', az: -104, el: 52, d: 1.35, at: [-.02, .24, .12] },
     'bumper': { t: 'TD-2 Bumper', az: 145, el: 33 },
     'impact-case': { t: 'Impact Case', az: -62, el: 36, d: 2.9, looks: [['Open', 'impact-case-open'], ['Closed', 'impact-case']] },
+    'hard-case': { t: 'Tacheo Hard Case', az: -62, el: 36, d: 2.9, looks: [['Open', 'hard-case-open'], ['Closed', 'impact-case']] },
     'rod-extender': { t: 'Measuring Rod Extender', az: -62, el: 24 },
     'cavway-insert': { t: 'Nanuk Nano 320 insert for Cavway', az: -62, el: 42 },
     'mini-sighting-compass': { t: 'Mini sighting compass and clinometer', az: 118, el: 45, d: 2.05 },
