@@ -127,6 +127,9 @@
   // The Impact Case went from $40 to $30: reprice one saved in a cart before that.
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.id === 'td-2-impact-case' && i.price !== 30) { i.price = 30; ch = true; } }); if (ch) save(c); })();
 
+  // The empty Hard Case went from $25 to $30: reprice one saved in a cart before that.
+  (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.id === 'tacheo-hard-case' && i.price !== 30) { i.price = 30; ch = true; } }); if (ch) save(c); })();
+
   // The custom name went from $35 to $25 (its id carries the lettering, "custom-name:TEXT"): reprice one saved before that.
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (/^custom-name(:|$)/.test(i.id) && i.price !== 25) { i.price = 25; ch = true; } }); if (ch) save(c); })();
 
