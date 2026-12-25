@@ -91,6 +91,12 @@
       if (club.error) { msg.textContent = club.error; msg.className = 'rstatus bad'; box.focus(); return; }
       if (club.name) { id += ':' + club.name; name += ', back: "' + club.name + '"'; box.value = ''; box.dispatchEvent(new Event('input')); }
     }
+    // The accent colour is picked from a list, one line per colour.
+    if (b.dataset.cartPick) {
+      var sel = document.getElementById(b.dataset.cartPick), note = b.closest('.card').querySelector('.rstatus');
+      if (!sel.value) { note.textContent = 'Choose a colour first.'; note.className = 'rstatus bad'; sel.focus(); return; }
+      note.textContent = ''; id += ':' + sel.value; name += ': ' + sel.value; sel.value = '';
+    }
     add(id, name, Number(b.dataset.price), b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
     setTimeout(function () { b.textContent = t; }, 1200);

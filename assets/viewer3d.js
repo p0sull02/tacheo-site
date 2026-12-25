@@ -3,8 +3,9 @@
    The models are simplified outside shells for looking at, not the design files.
    Copyright (C) 2026 Phillip M. Sullivan. */
 (function () {
-  var V = '2323f5e0';           // change when any file in assets/3d/ or viewer3d-engine.js changes
-  var ACCENTS = [['Orange', '#f0540f'], ['Blue', '#185cd6'], ['Green', '#289e3e'], ['Red', '#c8161c']];
+  var V = '3f61f3c6';           // change when any file in assets/3d/ or viewer3d-engine.js changes
+  var ACCENTS = [['Orange', '#f0540f'], ['Blue', '#185cd6'], ['Green', '#289e3e'], ['Red', '#c8161c'],
+    ['Yellow', '#f5c40a'], ['Pink', '#ec4896'], ['Black', '#18181a'], ['Purple', '#702cbe']];
   // f: model file, t: title, az/el: starting side and height in degrees, d: distance, at: point to look at, colours: show the accent swatches, looks: [button, model file] choices
   var M = {
     'td2': { t: 'Tacheo TD-2', az: 145, el: 33 },
@@ -19,7 +20,7 @@
     'mini-laser-distance-meter': { t: 'Mini laser distance meter', az: 118, el: 45, d: 2.05 },
     'mini-survey-computer': { t: 'Mini survey computer', az: 118, el: 45, d: 2.05 },
     'mini-td2': { t: 'Mini Tacheo TD-2', az: 118, el: 40, d: 2.6 },
-    'mini-survey-book': { t: 'Mini survey book', az: 118, el: 48, d: 2.05 },
+    'mini-survey-book': { t: 'Mini survey book', az: -72, el: 52, d: 2.05, looks: [['Inside', 'mini-survey-book'], ['Covers', 'mini-survey-book-outside']] },
     'mini-rappel-rack': { t: 'Mini rappel rack', az: 118, el: 45, d: 2.05 },
     'mini-descender': { t: 'Mini self-locking descender', az: 118, el: 45, d: 2.05 },
     'mini-chest-ascender': { t: 'Mini chest ascender', az: 118, el: 45, d: 2.05 },
@@ -43,7 +44,7 @@
     ACCENTS.forEach(function (a) {
       var b = button('', '', a[0], function () { pick(b, a[1]); }); b.style.setProperty('--c', a[1]); b.title = a[0]; sw.appendChild(b);
     });
-    looks = el('div', 'v3d-tools'); looks.setAttribute('role', 'group'); looks.setAttribute('aria-label', 'Show the case');
+    looks = el('div', 'v3d-tools'); looks.setAttribute('role', 'group'); looks.setAttribute('aria-label', 'Choose a view');
     var tools = el('div', 'v3d-tools');
     tools.appendChild(button('', '−', 'Zoom out', function () { if (viewer) viewer.zoom(1.2); }));
     tools.appendChild(button('', '+', 'Zoom in', function () { if (viewer) viewer.zoom(.83); }));
