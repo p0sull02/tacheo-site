@@ -8,9 +8,8 @@ window.TACHEO_RESERVATIONS_OPEN = false;
 /* Units in stock: the most of each that one cart can hold. Update the number here and the "left" label in shop.html. */
 window.TACHEO_STOCK = { 'tacheo-td1-u': 3 };
 /* Deals, applied by the cart on its own. Minis: every MINI_BUNDLE_QTY minis (any mix) cost MINI_BUNDLE_PRICE together (off: minis are $3 each, so 3 for $12 would cost more).
-   FREE_SHIP_OVER: US orders whose items come to more than this ship free, unless the cart holds an instrument
-   or a hard case (Impact Case or Tacheo Hard Case; a TD-2 always pays its flat shipping, the others their worked-out shipping). Set a number to 0 to switch that deal off. */
-window.TACHEO_DEALS = { MINI_BUNDLE_QTY: 0, MINI_BUNDLE_PRICE: 0, FREE_SHIP_OVER: 25 };
+   Set a number to 0 to switch the deal off. Shipping is never free: every order pays the shipping worked out at checkout (TACHEO_SHIP below). */
+window.TACHEO_DEALS = { MINI_BUNDLE_QTY: 0, MINI_BUNDLE_PRICE: 0 };
 window.TACHEO_W3F_KEY = '90b9ae25-903a-4e1b-9ab0-059ef89b009b';
 window.TACHEO_FORM_URL = 'https://script.google.com/macros/s/AKfycbyz0Q374i7xdAfMsC8QtHowcZtl7kdAhC_7E4YxEj8zPLNOM7XxfCENIWczQis6VXnMxA/exec';
 /* Shipping estimate, worked out in the browser from the customer's ZIP. No carrier account or key is needed.
@@ -41,7 +40,7 @@ window.tacheoSend = function (d) {
     var m = line('Name', d.name) + line('Email', d.email) + line('Phone', d.phone) + line('Ship to', d.shipTo);
     if (d.items) m += '\nItems:\n' + d.items.filter(function (i) { return i.each >= 0; }).map(function (i) { return '  ' + i.qty + ' x ' + i.name + ' @ $' + i.each; }).join('\n') +
       (d.discount ? '\nItems before discount: $' + d.itemsBeforeDiscount + '\n' + d.discountNote + ': -$' + d.discount : '') +
-      '\nItems total: $' + d.itemsTotal + '\nShipping: ' + (d.freeShipping ? 'FREE' : '$' + d.shipping) + (d.shippingToConfirm ? ' (shipping to confirm)' : '') + (d.shippingNote ? ' (' + d.shippingNote + ')' : '') + '\nEstimate: ' + d.estimate + '\n';
+      '\nItems total: $' + d.itemsTotal + '\nShipping: $' + d.shipping + (d.shippingToConfirm ? ' (shipping to confirm)' : '') + (d.shippingNote ? ' (' + d.shippingNote + ')' : '') + '\nEstimate: ' + d.estimate + '\n';
     if (d.kind === 'reservation') m += line('Units', d.qty) + line('Add-ons', (d.addons || []).join(', ')) + line('Custom name', d.customName) + line('Estimate', d.estimate) + line('Wants text', d.wantsText ? 'yes' : 'no');
     m += (d.notes ? '\nNotes:\n' + d.notes + '\n' : '') + '\nPage: ' + d.page;
     sends.push(fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
