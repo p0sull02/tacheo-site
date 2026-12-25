@@ -9,7 +9,7 @@ window.TACHEO_RESERVATIONS_OPEN = false;
 window.TACHEO_STOCK = { 'tacheo-td1-u': 3 };
 /* Deals, applied by the cart on its own. Minis: every MINI_BUNDLE_QTY minis (any mix) cost MINI_BUNDLE_PRICE together (off: minis are $3 each, so 3 for $12 would cost more).
    FREE_SHIP_OVER: US orders whose items come to more than this ship free, unless the cart holds an instrument
-   or an Impact Case (a TD-2 always pays its flat shipping, the others their worked-out shipping). Set a number to 0 to switch that deal off. */
+   or a hard case (Impact Case or Tacheo Hard Case; a TD-2 always pays its flat shipping, the others their worked-out shipping). Set a number to 0 to switch that deal off. */
 window.TACHEO_DEALS = { MINI_BUNDLE_QTY: 0, MINI_BUNDLE_PRICE: 0, FREE_SHIP_OVER: 25 };
 window.TACHEO_W3F_KEY = '90b9ae25-903a-4e1b-9ab0-059ef89b009b';
 window.TACHEO_FORM_URL = 'https://script.google.com/macros/s/AKfycbyz0Q374i7xdAfMsC8QtHowcZtl7kdAhC_7E4YxEj8zPLNOM7XxfCENIWczQis6VXnMxA/exec';
@@ -21,7 +21,7 @@ window.TACHEO_FORM_URL = 'https://script.google.com/macros/s/AKfycbyz0Q374i7xdAf
    replace them when USPS changes prices. WEIGHTS are estimates in ounces: correct them from a kitchen scale any time. */
 window.TACHEO_SHIP = {
   PAD: 0.10,
-  WEIGHTS_OZ: { mini: 0.5, 'custom-name': 0.5, 'td-2-bumper': 2, 'td-2-impact-case': 17, 'rod-extender': 0.5, 'cavway-insert': 2, 'extended-range': 3, 'custom-accent-colours': 0, 'tacheo-td-2': 16, 'tacheo-td1-u': 16, other: 4 },
+  WEIGHTS_OZ: { mini: 0.5, 'custom-name': 0.5, 'td-2-bumper': 2, 'td-2-impact-case': 17, 'tacheo-hard-case': 13, 'rod-extender': 0.5, 'cavway-insert': 2, 'extended-range': 3, 'custom-accent-colours': 0, 'tacheo-td-2': 16, 'tacheo-td1-u': 16, other: 4 },
   MAILER_OZ: 1,      // padded mailer, used when the goods weigh MAILER_MAX_OZ or less and there is no TD-2
   MAILER_MAX_OZ: 6,
   BOX_OZ: 5,         // small box and padding, used otherwise
