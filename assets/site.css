@@ -129,6 +129,11 @@ dl.spec dt{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing
 .card .rstatus{font-size:14px;margin:8px 0 0}
 /* mini pictures: a .card with an <img class="mini"> as its first child */
 .card img.mini{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:4px;margin-bottom:14px}
+.card .dims{font-size:14px;margin:0 0 10px}
+.card .dims b{display:block;color:var(--ink);font-size:16px}
+.lineup{margin:26px 0;max-width:820px}
+.lineup img{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
+.lineup figcaption{margin-top:10px;color:var(--ink2);font-size:15px}
 .card svg.bookback{display:block;width:100%;height:auto;background:#fff;border-radius:4px;margin:0 0 12px}
 
 /* first run */
