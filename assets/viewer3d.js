@@ -3,7 +3,7 @@
    The models are simplified outside shells for looking at, not the design files.
    Copyright (C) 2026 Phillip M. Sullivan. */
 (function () {
-  var V = '3f61f3c6';           // change when any file in assets/3d/ or viewer3d-engine.js changes
+  var V = '3ec482f1';           // change when any file in assets/3d/ or viewer3d-engine.js changes
   var ACCENTS = [['Orange', '#f0540f'], ['Blue', '#185cd6'], ['Green', '#289e3e'], ['Red', '#c8161c'],
     ['Yellow', '#f5c40a'], ['Pink', '#ec4896'], ['Black', '#18181a'], ['Purple', '#702cbe']];
   // f: model file, t: title, az/el: starting side and height in degrees, d: distance, at: point to look at, colours: show the accent swatches, looks: [button, model file] choices
