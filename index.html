@@ -14,6 +14,13 @@
 <meta property="og:image:alt" content="A Tacheo TD-2 cave survey instrument">
 <meta name="twitter:image" content="https://tacheodevice.com/assets/img/td2-share.jpg">
 <link rel="stylesheet" href="assets/site.css?v=56f0515a">
+<style>
+.resline{display:inline-flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin:0 0 22px;padding:10px 16px;border:1px solid var(--amber);border-radius:6px;color:var(--ink);text-decoration:none;font-size:16px}
+.resline[hidden]{display:none}
+.resline b{color:var(--amber)}
+.resline.open{border-color:var(--ok)}.resline.open b{color:var(--ok)}
+.resline:hover{background:rgba(255,255,255,.05)}
+</style>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#141517">
 <link rel="canonical" href="https://tacheodevice.com/">
@@ -62,6 +69,10 @@
 <section class="homehero">
   <div class="wrap">
     <div>
+      <!-- One line per reservation state; the dates are in assets/config.js, as in the Shop. -->
+      <a class="resline" data-res="before" href="shop.html#notify"><b>TD-3 reservations open February 1</b><span>Get an email when they do →</span></a>
+      <a class="resline open" data-res="open" href="shop.html#build" hidden><b>TD-3 reservations are open</b><span>Reserve yours through February 28 →</span></a>
+      <a class="resline" data-res="after" href="shop.html#notify" hidden><b>TD-3 reservations closed February 28</b><span>Get an email about the next ones →</span></a>
       <p class="eyebrow">Cave survey, from the station to the finished map</p>
       <h1>Tacheo<sup class="tm">™</sup></h1>
       <p class="tag">An instrument that <em>checks its own work,</em> and free software to make the map.</p>
@@ -123,6 +134,11 @@ fetch('/cartotable-app/version.json',{cache:'no-store'}).then(function(r){return
     <p>© 2026 Phillip M. Sullivan. TACHEO™ is a trademark of Phillip M. Sullivan. CrossTalk, Topside and CartoTable are names used by Phillip M. Sullivan. BRIC, Cavway, DistoX, Disto, SAP, SexyTopo, Walls, Compass, Survex and Therion belong to their owners. Laying sketches on the survey comes from CaveWhere by Philip Schuchardt.</p>
   </div>
 </footer>
+<script src="assets/config.js?v=75f373ef"></script>
+<script>
+// the reservation line near the top: before, open or after the dates in config.js
+document.querySelectorAll('[data-res]').forEach(function(el){el.hidden=el.dataset.res!==(window.TACHEO_RES_STATE||'before');});
+</script>
 <script src="assets/viewer3d.js?v=54ff1c2e" defer></script>
 </body>
 </html>
