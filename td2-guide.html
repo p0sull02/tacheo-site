@@ -74,7 +74,7 @@
 <section class="guide"><div class="wrap">
 <h1>Welcome to your Tacheo<sup class="tm">™</sup> TD-2</h1>
 <p class="gsub">Cave survey, station to finished map</p>
-<div class="g-note" id="first-survey"><b>Before your first survey.</b> Your TD-2 needs two things first, in this order: <b>a firmware update, then a calibration</b>. It shipped without a calibration, and its bearings won't be right until both are done. The update will appear in Topside soon. This page will say when it's out and give the exact steps. Until then, please don't install any other firmware version, calibrate it or survey with it.</div>
+<div class="g-note" id="first-survey"><b>Before your first survey.</b> Your TD-2 needs two things first, in this order: <b>a firmware update, then a calibration</b>. It shipped without a calibration, and its bearings won't be right until both are done. <b>The update is out: version 1.17.52.</b><ol><li><b>Update.</b> Open Topside (restart it if it was already open), plug in your TD-2 and install <b>1.17.52</b> from <b>Updates and Upgrades &gt; TD</b>. The full steps are under <a href="#fw-update">Installing firmware updates</a>.</li><li><b>Calibrate.</b> Unplug the USB cable and go outdoors, away from vehicles, rebar and other metal. Choose <b>Menu &gt; Calibrate &gt; Normal &gt; All sensors</b> and follow the screen.</li></ol>Please don't survey with it until both are done.</div>
 <h2>Thank you</h2>
 <p>Thank you for backing Tacheo. You took a chance on a small, home-built cave survey instrument before it was finished, and that made this production run possible. Every TD-2 in this run was printed, assembled and sealed by hand, one unit at a time.</p>
 <p>You are one of the first 25 people to carry a TD-2, and I don't take that lightly. I'm grateful for your trust and your support, and I'm committed to getting this right. I'm relying heavily on you: your trips, your feedback and your bug reports are how this gets better.</p>
@@ -86,10 +86,9 @@
 <li><b>If that does nothing:</b> hold <b>either button for about 20 seconds</b>. The power latch cuts the power in hardware, whatever the software is doing. Then switch it on again.</li><li><b>XIAO reset:</b> unscrew the cap and press the XIAO's small reset button with a <b>wooden toothpick</b>. <b>Never use anything metal</b>: a metal tip can rip the reset button off the board. One press restarts it. Two quick presses put it in update mode, and Topside can then reinstall the firmware (see "Installing firmware updates").</li></ol>
 <p>Still stuck? Email me at <a href="mailto:p0sull02@gmail.com">p0sull02@gmail.com</a> or message me on Facebook.</p></div>
 <h2>Getting started</h2>
-<p>You can do the first two steps now. The rest wait for the firmware update.</p>
 <ol><li>Charge it fully with a USB-C cable.</li>
 <li>Install the Tacheo app on your phone and Topside on your computer (see below).</li>
-<li>When this page says the update is out, install it with Topside, then run a full calibration outdoors, away from vehicles, rebar and other metal.</li>
+<li>Install firmware 1.17.52 with Topside, then calibrate outdoors with the USB cable unplugged (<a href="#first-survey">steps above</a>).</li>
 <li>Run <b>Menu &gt; Calibrate &gt; Check</b> to confirm the calibration is good.</li>
 <li>Pair your unit with the app and take a few test shots before you go underground.</li></ol>
 <p><b>Turning it on.</b> Your TD-2 has a power latch. When it is off, the latch disconnects the cells completely, so it draws almost nothing (a few microamps) in storage or in your pack. To switch on: <b>click a button once to engage the latch, then click twice to turn it on.</b> The extra clicks mean a bump in a pack can't switch it on by accident. With USB plugged in it starts on its own to the charge screen.</p>
@@ -101,7 +100,7 @@
 <p><b>Tacheo app (iPhone and Android).</b> Your survey book in the cave. It takes shots from your TD-2 over Bluetooth and checks every front sight against its backsight. You can sketch on your phone at survey scale and take LRUD and cross sections. Your cave maps go with you offline.</p>
 <p><b>Topside (Windows and Mac).</b> Your workshop at home. It updates your TD-2's firmware and manages its calibration records. CartoTable reduces your survey and flags data problems, and Drafting Studio turns it into a finished map. MapViewer shows your drafted maps over the line plot.</p>
 
-<h2>Installing firmware updates</h2>
+<h2 id="fw-update">Installing firmware updates</h2>
 <p>Update your TD-2 through Topside with a USB-C cable. It takes a couple of minutes, and your calibration and survey data are kept.</p>
 <ol><li>Open Topside. It checks for new firmware by itself when your computer is online.</li>
 <li>Turn on your TD-2 and plug it into the computer with a USB-C data cable. Some charge-only cables won't work.</li>
