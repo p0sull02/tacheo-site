@@ -13,7 +13,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A Tacheo TD-2 cave survey instrument">
 <meta name="twitter:image" content="https://tacheodevice.com/assets/img/td2-share.jpg">
-<link rel="stylesheet" href="assets/site.css?v=c9771064">
+<link rel="stylesheet" href="assets/site.css?v=659c2d4f">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#141517">
 <link rel="canonical" href="https://tacheodevice.com/shop.html">
@@ -107,11 +107,11 @@
       <p class="lead" style="margin-top:16px;max-width:760px">These are set while a unit is being made, so they can't be added to a TD-2 that has already shipped. You'll pick them when you reserve a unit from the next run.</p>
       <div class="cards one">
         <div class="card">
-          <img data-3d="accent-colours" class="mini" src="assets/img/addons/accent-colours.webp" alt="Renders of four TD-2s, each with its cap, trim and lettering in a different accent colour: orange, blue, green and red" width="1000" height="1000" loading="lazy">
+          <img data-3d="accent-colours" class="mini" src="assets/img/addons/accent-colours.webp" alt="Eight TD-2s, each with its cap, trim and lettering in a different accent colour: orange, blue, green, red, yellow, pink, black and purple" width="1200" height="1200" loading="lazy">
           <h3>Custom accent colours</h3>
           <p class="avail soon">With your reservation</p>
           <div class="price" style="margin:6px 0 10px"><span class="n" style="font-size:36px">$35</span></div>
-          <p>Pick the accent colour of your TD-2 instead of the standard orange.</p>
+          <p>Pick the accent colour of your TD-2 instead of the standard orange: blue, green, red, yellow, pink, black or purple.</p>
         </div>
       </div>
       <p class="muted" style="margin-top:22px;font-size:15px;max-width:760px">Extended Range, a custom name coupon, the TD-2 Bumper, the Impact Case and the Measuring Rod Extender can be added at build time too, or to a TD-2 you already own: see the accessories below.</p>
@@ -129,11 +129,16 @@
         <div id="extras" hidden>
           <div class="cards">
         <div class="card">
-          <img data-3d="accent-colours" class="mini" src="assets/img/addons/accent-colours.webp" alt="Renders of four TD-2s, each with its cap, trim and lettering in a different accent colour: orange, blue, green and red" width="1000" height="1000" loading="lazy">
+          <img data-3d="accent-colours" class="mini" src="assets/img/addons/accent-colours.webp" alt="Eight TD-2s, each with its cap, trim and lettering in a different accent colour: orange, blue, green, red, yellow, pink, black and purple" width="1200" height="1200" loading="lazy">
           <h3>Custom accent colours</h3>
           <div class="price" style="margin:6px 0 10px"><span class="n" style="font-size:36px">$35</span></div>
-          <p>Pick the accent colour of your TD-2 instead of the standard orange. Tell me the colour in the checkout notes.</p>
-          <p style="margin-top:14px"><button class="btn" type="button" data-cart="custom-accent-colours" data-name="Custom accent colours" data-price="35" data-mini="0">Add</button></p>
+          <p>Pick the accent colour of your TD-2 instead of the standard orange.</p>
+          <label class="cartfield">Accent colour <select id="accent-colour">
+            <option value="">Choose</option>
+            <option>Blue</option><option>Green</option><option>Red</option><option>Yellow</option><option>Pink</option><option>Black</option><option>Purple</option>
+          </select></label>
+          <p class="rstatus" role="status"></p>
+          <p style="margin-top:14px"><button class="btn" type="button" data-cart="custom-accent-colours" data-name="Custom accent colour" data-price="35" data-mini="0" data-cart-pick="accent-colour">Add</button></p>
         </div>
         <div class="card">
           <img class="mini" src="assets/img/addons/extended-range.svg" alt="Icon: a TD-2 carrying two aircraft-style drop tanks, with a full battery on its screen" width="640" height="640" loading="lazy">
@@ -438,8 +443,8 @@
 </footer>
 <script src="assets/config.js?v=a0ed0c60"></script>
 <script src="assets/minibook.js?v=50a31d5a" defer></script>
-<script src="assets/cart.js?v=c5f29f3d" defer></script>
+<script src="assets/cart.js?v=66f06d05" defer></script>
 <script src="assets/reserve.js?v=dcc893ab" defer></script>
-<script src="assets/viewer3d.js?v=c297e722" defer></script>
+<script src="assets/viewer3d.js?v=835fe866" defer></script>
 </body>
 </html>
