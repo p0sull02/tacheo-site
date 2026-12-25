@@ -27,8 +27,9 @@
   // Options built into a TD-2 (extra cells, accent colour) can't be ordered without one: they leave the cart when it holds
   // no TD-2, and there is never more of one than there are TD-2s.
   var BUILT_IN = ['extended-range', 'custom-accent-colours'];
+  function isUnit(id) { return id === 'tacheo-td-2' || id === 'tacheo-td-3'; }   // a reserved instrument
   function builtIn(c) {
-    var td2 = 0; c.forEach(function (i) { if (i.id === 'tacheo-td-2') td2 += i.qty; });
+    var td2 = 0; c.forEach(function (i) { if (isUnit(i.id)) td2 += i.qty; });
     for (var k = c.length - 1; k >= 0; k--) {
       if (BUILT_IN.indexOf(String(c[k].id).split(':')[0]) < 0) continue;
       if (!td2) c.splice(k, 1); else if (c[k].qty > td2) c[k].qty = td2;
@@ -55,7 +56,7 @@
     c.forEach(function (it) {
       var id = String(it.id).split(':')[0], w = it.mini ? S.WEIGHTS_OZ.mini : S.WEIGHTS_OZ[id];
       if (w == null) w = S.WEIGHTS_OZ.other;
-      oz += w * it.qty; if (id === 'tacheo-td-2') td2 += it.qty; else if (id === 'tacheo-td1-u') td1 += it.qty;
+      oz += w * it.qty; if (isUnit(id)) td2 += it.qty; else if (id === 'tacheo-td1-u') td1 += it.qty;
     });
     oz += (!td2 && !td1 && oz <= S.MAILER_MAX_OZ) ? S.MAILER_OZ : S.BOX_OZ;
     if (td2) return { cost: td2 * S.TD2_FLAT + td1 * S.TD1U_FLOOR, oz: oz, zone: zone, flat: true };
@@ -126,13 +127,13 @@
   // The custom name went from $35 to $25 (its id carries the lettering, "custom-name:TEXT"): reprice one saved before that.
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (/^custom-name(:|$)/.test(i.id) && i.price !== 25) { i.price = 25; ch = true; } }); if (ch) save(c); })();
 
-  // TD-2 reservations: show the open or the closed version of each block (the switch is in config.js).
-  var resOpen = !!window.TACHEO_RESERVATIONS_OPEN;
+  // Reservations: show each block for its state: before, open or after the dates in config.js ("closed" = before or after).
+  var resState = window.TACHEO_RES_STATE || 'before', resOpen = resState === 'open';
   Array.prototype.forEach.call(document.querySelectorAll('[data-res]'), function (el) {
-    el.hidden = (el.dataset.res === 'open') !== resOpen;
+    var w = el.dataset.res; el.hidden = !(w === resState || (w === 'closed' && !resOpen));
   });
-  // While reservations are closed, a TD-2 left in an old cart can't be ordered.
-  if (!resOpen) { var kept = load().filter(function (i) { return i.id !== 'tacheo-td-2'; }); if (kept.length !== load().length) save(kept); }
+  // The TD-2 run is sold out, and a TD-3 can be ordered only while reservations are open: drop any other unit from a saved cart.
+  (function () { var c = load(), k = c.filter(function (i) { return !isUnit(i.id) || (resOpen && i.id === 'tacheo-td-3'); }); if (k.length !== c.length) save(k); })();
   // Built-in options saved in a cart with no TD-2 (Extended Range was once sold alone) are dropped.
   (function () { var c = load(), n = JSON.stringify(c); builtIn(c); if (JSON.stringify(c) !== n) save(c); })();
   // "Order a TD1-U": the click above has put it in the cart; show the add-ons box. Its big button opens the list.
@@ -166,7 +167,7 @@
     }).join('');
     var zipEl = form && form.querySelector('[name=zip]'), ctyEl = form && form.querySelector('[name=country]');
     var zip = zipEl ? zipEl.value.trim() : '', t = totals(c, zip, ctyEl ? ctyEl.value : '');
-    var shipLine = t.shipInfo && t.shipInfo.flat ? money(t.ship) + ' <span class="muted">(flat ' + money(window.TACHEO_SHIP.TD2_FLAT) + ' per TD-2)</span>'
+    var shipLine = t.shipInfo && t.shipInfo.flat ? money(t.ship) + ' <span class="muted">(flat ' + money(window.TACHEO_SHIP.TD2_FLAT) + ' per unit)</span>'
       : t.shipInfo ? money(t.ship) + ' <span class="muted">(USPS Ground Advantage to ' + esc(zip) + ')</span>'
       : (zip ? 'confirmed by email for this address' : '<span class="muted">enter your ZIP code below to see it</span>');
     var q = DEALS.MINI_BUNDLE_QTY, hint = '';
@@ -201,7 +202,7 @@
         shipTo: [g('line1'), g('line2'), g('city'), g('state'), g('zip'), g('country')].filter(Boolean).join(', '),
         notes: g('notes'), items: c.map(function (i) { return { name: i.name, qty: i.qty, each: i.price }; }) };
       var t = totals(c, g('zip'), g('country'));
-      if (t.shipInfo && t.shipInfo.flat) d.shippingNote = 'flat TD-2 shipping, ' + t.shipInfo.oz + ' oz packed, zone ' + t.shipInfo.zone;
+      if (t.shipInfo && t.shipInfo.flat) d.shippingNote = 'flat unit shipping, ' + t.shipInfo.oz + ' oz packed, zone ' + t.shipInfo.zone;
       else if (t.shipInfo) d.shippingNote = 'USPS Ground Advantage estimate, zone ' + t.shipInfo.zone + ', ' + t.shipInfo.oz + ' oz packed, incl. 10%';
       if (t.off) { d.itemsBeforeDiscount = t.gross; d.discount = t.off; d.discountNote = t.bundle.note; d.items.push({ name: t.bundle.note + ' (discount)', qty: 1, each: -t.off }); }
       d.freeShipping = false; d.itemsTotal = t.sub; d.shipping = t.ship; d.shippingToConfirm = t.shipTbc; d.estimate = money(t.sub + t.ship);
