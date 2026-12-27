@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d2328">
+<title>Shared map</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+:root{--paper:#f4f1ea;--card:#fffdf8;--ink:#1d2328;--mute:#6a7076;--line:#d9d3c6;--blue:#1f5f9f;--orange:#e0701a;--ok:#1e9e4a;--bad:#b3261e;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+#map{position:absolute;inset:0}
+.hide{display:none!important}
+/* top bar */
+#bar{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--ink);color:#fff}
+#bar h1{flex:1;min-width:0;margin:0;font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+#bar .sub{font-weight:400;opacity:.65;font-size:12px;margin-left:8px}
+.tb{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;height:38px;min-width:38px;padding:0 11px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tb:active,.tb.on{background:var(--orange)}
+.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* panels */
+.panel{position:absolute;z-index:6;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;flex-direction:column}
+#layers{top:calc(62px + env(safe-area-inset-top));right:10px;width:340px;max-height:calc(100% - 130px);border-radius:var(--r)}
+#info{left:10px;bottom:calc(34px + env(safe-area-inset-bottom));width:360px;max-height:55%;border-radius:var(--r)}
+@media(max-width:640px){
+ #layers,#info{left:0;right:0;bottom:0;top:auto;width:auto;max-height:62%;border-radius:14px 14px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #bar .lbl{display:none}
+}
+.ph{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:650}
+.ph span{flex:1}
+.x{border:0;background:none;font-size:22px;line-height:1;width:34px;height:34px;cursor:pointer;color:var(--mute)}
+.pb{overflow:auto;padding:6px 12px 12px;-webkit-overflow-scrolling:touch}
+.sec{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:12px 0 4px}
+.row{display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid #ece7db}
+.row label{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.row label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row input[type=checkbox],.row input[type=radio]{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.row input[type=range]{width:86px;accent-color:var(--blue);flex:none}
+.sw{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-weight:600;cursor:pointer}
+.btn.go{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.wide{display:block;width:100%;margin-top:8px;text-align:center}
+.del{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer;width:30px;height:30px}
+.note{color:var(--mute);font-size:12.5px;margin:6px 0}
+table.kv{border-collapse:collapse;width:100%}
+table.kv td{padding:5px 0;vertical-align:top;border-bottom:1px solid #ece7db}
+table.kv td:first-child{color:var(--mute);width:38%;padding-right:10px}
+.big{font-size:17px;font-weight:650;margin:4px 0 2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--blue);font-weight:600}
+/* legend + chips */
+#legend{position:absolute;z-index:4;left:10px;top:calc(64px + env(safe-area-inset-top));background:rgba(255,253,248,.92);border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 6px;display:flex;gap:6px;font-size:11px}
+#legend canvas{width:12px;height:150px;border:1px solid rgba(0,0,0,.3);border-radius:2px}
+#legend .tk{position:relative;height:150px;width:44px}
+#legend .tk i{position:absolute;left:0;font-style:normal;transform:translateY(-50%);white-space:nowrap}
+#chip{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));background:var(--ink);color:#fff;border-radius:20px;padding:7px 14px;font-weight:600;font-size:13.5px;max-width:92%;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#chip button{margin-left:10px;border:0;border-radius:12px;padding:3px 10px;background:var(--orange);color:#fff;font-weight:700;cursor:pointer}
+/* the gate and dialogs */
+#gate,.dlg{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
+#gate{background:var(--paper) repeating-radial-gradient(circle at 30% 20%,transparent 0 26px,rgba(31,95,159,.07) 26px 27px)}
+.dlg{background:rgba(20,24,28,.55)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:22px;width:100%;max-width:420px;max-height:92%;overflow:auto}
+.box h2{margin:0 0 6px;font-size:20px}
+.box p{margin:6px 0;color:var(--mute)}
+.box input[type=text],.box input[type=password],.box input[type=url],.box select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:10px;font-size:16px}
+#gerr{color:var(--bad);font-weight:600;min-height:20px;margin-top:8px}
+progress{width:100%;height:14px;margin-top:10px;accent-color:var(--orange)}
+.maplibregl-ctrl-bottom-right{bottom:env(safe-area-inset-bottom)}
+.maplibregl-ctrl-top-left{top:calc(60px + env(safe-area-inset-top))}
+.maplibregl-ctrl-top-right{top:calc(60px + env(safe-area-inset-top))}
+.maplibregl-ctrl-group button{width:40px;height:40px}
+.mpt{width:12px;height:12px;border-radius:50%;background:var(--orange);border:2px solid #fff;box-shadow:0 0 0 1px #000}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="bar" class="hide">
+  <h1 id="title">Shared map</h1>
+  <button class="tb" id="bMeasure" title="Measure a distance"><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg><span class="lbl">Measure</span></button>
+  <button class="tb" id="bSave" title="Save for use with no signal"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg><span class="lbl">Offline</span></button>
+  <button class="tb" id="bLayers" title="Layers"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="lbl">Layers</span></button>
+</div>
+<div id="legend" class="hide"><canvas id="lgc" width="12" height="150"></canvas><div class="tk" id="lgt"></div></div>
+<div id="chip" class="hide"></div>
+<div id="layers" class="panel hide"><div class="ph"><span>Layers</span><button class="x" data-close="layers">&times;</button></div><div class="pb" id="layersBody"></div></div>
+<div id="info" class="panel hide"><div class="ph"><span id="infoTitle"></span><button class="x" data-close="info">&times;</button></div><div class="pb" id="infoBody"></div></div>
+
+<div id="gate">
+  <form class="box" id="gform" autocomplete="off">
+    <h2>Shared map</h2>
+    <p>This map is locked. Enter the password you were sent with the link.</p>
+    <input type="password" id="pw" placeholder="Password" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mute)"><input type="checkbox" id="remember" checked> Remember it on this device</label>
+    <div id="gerr"></div>
+    <button class="btn go wide" id="gbtn" type="submit">Open the map</button>
+    <p class="note" id="gnote"></p>
+  </form>
+</div>
+<div class="dlg hide" id="dlg"><div class="box" id="dlgBox"></div></div>
+
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script src="lib/contour.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
