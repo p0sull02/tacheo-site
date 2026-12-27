@@ -28,10 +28,6 @@ button,input,select{font:inherit;color:inherit}
 .panel{position:absolute;z-index:6;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;flex-direction:column}
 #layers{top:calc(62px + env(safe-area-inset-top));right:10px;width:340px;max-height:calc(100% - 130px);border-radius:var(--r)}
 #info{left:10px;bottom:calc(34px + env(safe-area-inset-bottom));width:360px;max-height:55%;border-radius:var(--r)}
-@media(max-width:640px){
- #layers,#info{left:0;right:0;bottom:0;top:auto;width:auto;max-height:62%;border-radius:14px 14px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}
- #bar .lbl{display:none}
-}
 .ph{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:650}
 .ph span{flex:1}
 .x{border:0;background:none;font-size:22px;line-height:1;width:34px;height:34px;cursor:pointer;color:var(--mute)}
@@ -44,6 +40,7 @@ button,input,select{font:inherit;color:inherit}
 .row input[type=range]{width:86px;accent-color:var(--blue);flex:none}
 .sw{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
 .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 12px;font-weight:600;cursor:pointer}
+a.btn{color:inherit;text-decoration:none}
 .btn.go{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn.wide{display:block;width:100%;margin-top:8px;text-align:center}
 .del{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer;width:30px;height:30px}
@@ -76,6 +73,31 @@ progress{width:100%;height:14px;margin-top:10px;accent-color:var(--orange)}
 .maplibregl-ctrl-top-left{top:calc(60px + env(safe-area-inset-top))}
 .maplibregl-ctrl-top-right{top:calc(60px + env(safe-area-inset-top))}
 .maplibregl-ctrl-group button{width:40px;height:40px}
+/* a phone: the map has the whole screen, the controls sit where a thumb is */
+#fab{display:none}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ece7db;background:none;padding:13px 2px;cursor:pointer}
+.item b{display:block;font-size:16px}.item span{color:var(--mute);font-size:13px}
+@media(max-width:640px),(max-height:500px){
+ #bar{right:auto;max-width:calc(100% - 20px);left:10px;top:calc(10px + env(safe-area-inset-top));padding:7px 13px;border-radius:18px;background:rgba(29,35,40,.86);pointer-events:none}
+ #bar h1{font-size:14.5px}#bar .sub,#bar .tb{display:none}
+ #fab{position:absolute;z-index:5;right:calc(12px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+ #fab button{width:54px;height:54px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer}
+ #fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ #fab #fFind{background:var(--blue);color:#fff;width:62px;height:62px;margin-right:-4px}#fab #fFind.on{background:var(--orange)}
+ body.sheet #fab,.maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:none}
+ .maplibregl-ctrl-bottom-right{right:auto;left:0;bottom:calc(28px + env(safe-area-inset-bottom))}
+ #layers,#info{left:0;right:0;bottom:0;top:auto;width:auto;max-height:46%;border-radius:16px 16px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom);transition:transform .15s}
+ #layers{max-height:62%}
+ #layers.tall,#info.tall{max-height:88%}
+ .ph{position:relative;padding:17px 14px 8px;touch-action:none}
+ .ph:before{content:"";position:absolute;top:7px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:#c9c2b3}
+ .x{width:44px;height:44px;margin:-8px -8px -8px 0;font-size:26px}
+ .row{min-height:48px}.row input[type=checkbox],.row input[type=radio]{width:24px;height:24px}.row input[type=range]{width:96px;height:32px}
+ .btn{padding:13px 14px}.big{font-size:18px}
+ #legend{top:calc(54px + env(safe-area-inset-top));padding:5px;font-size:10px;transform:scale(.72);transform-origin:0 0}
+ #legend .tk{width:36px}
+ #chip{top:calc(54px + env(safe-area-inset-top));width:max-content}
+}
 .mpt{width:12px;height:12px;border-radius:50%;background:var(--orange);border:2px solid #fff;box-shadow:0 0 0 1px #000}
 </style>
 </head>
@@ -86,6 +108,11 @@ progress{width:100%;height:14px;margin-top:10px;accent-color:var(--orange)}
   <button class="tb" id="bMeasure" title="Measure a distance"><svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg><span class="lbl">Measure</span></button>
   <button class="tb" id="bSave" title="Save for use with no signal"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg><span class="lbl">Offline</span></button>
   <button class="tb" id="bLayers" title="Layers"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span class="lbl">Layers</span></button>
+</div>
+<div id="fab" class="hide">
+  <button id="fMore" aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
+  <button id="fLayers" aria-label="Layers"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
+  <button id="fFind" aria-label="Find me"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 </div>
 <div id="legend" class="hide"><canvas id="lgc" width="12" height="150"></canvas><div class="tk" id="lgt"></div></div>
 <div id="chip" class="hide"></div>
