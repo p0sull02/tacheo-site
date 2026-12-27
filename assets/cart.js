@@ -13,7 +13,7 @@
     if (!b) {
       b = document.createElement('a');
       b.id = 'cartpill'; b.href = 'checkout.html';
-      b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:50;background:#FF671F;color:#141517;font:700 14px/1 system-ui,sans-serif;padding:12px 16px;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.5)';
+      b.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:50;background:#FF671F;color:#141517;font:700 .875rem/1 system-ui,sans-serif;padding:12px 16px;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.5)';
       document.body.appendChild(b);
     }
     var n = count(load());
@@ -197,6 +197,14 @@
     form.addEventListener('input', function (ev) { if (/^(zip|country)$/.test(ev.target.name)) render(); });
     var opened = Date.now(), status = document.getElementById('cstatus');
     function say(t, k) { status.textContent = t; status.className = 'rstatus ' + (k || ''); }
+    // A mistake marks its field, puts the reason under it and moves the cursor there.
+    function clearBad() { form.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); }); form.querySelectorAll('.ferr').forEach(function (e) { e.remove(); }); }
+    function bad(name, msg) {
+      var e = form.querySelector('[name=' + name + ']');
+      if (e) { var m = document.createElement('span'); m.className = 'ferr'; m.id = 'err-' + name; m.textContent = msg; e.after(m); e.setAttribute('aria-invalid', 'true'); e.setAttribute('aria-describedby', m.id); e.focus(); e.scrollIntoView({ block: 'center' }); }
+      say(msg, 'bad');
+    }
+    form.addEventListener('input', function (ev) { if (ev.target.hasAttribute('aria-invalid')) { clearBad(); say(''); } });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var g = function (n) { var e = form.querySelector('[name=' + n + ']'); return e ? e.value.trim() : ''; };
@@ -212,21 +220,26 @@
       else if (t.shipInfo) d.shippingNote = 'USPS Ground Advantage estimate, zone ' + t.shipInfo.zone + ', ' + t.shipInfo.oz + ' oz packed, incl. 10%';
       if (t.off) { d.itemsBeforeDiscount = t.gross; d.discount = t.off; d.discountNote = t.bundle.note; d.items.push({ name: t.bundle.note + ' (discount)', qty: 1, each: -t.off }); }
       d.freeShipping = false; d.itemsTotal = t.sub; d.shipping = t.ship; d.shippingToConfirm = t.shipTbc; d.estimate = money(t.sub + t.ship);
-      if (!d.name) return say('Please add your name.', 'bad');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return say('Please check your email address.', 'bad');
-      if (d.phone.replace(/\D/g, '').length < 10) return say('Please add a phone number.', 'bad');
-      if (!d.address.line1 || !d.address.city || !d.address.state || !d.address.zip) return say('Please fill in your full address.', 'bad');
+      clearBad();
+      if (!d.name) return bad('name', 'Please add your name.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return bad('email', 'Please check your email address.');
+      if (d.phone.replace(/\D/g, '').length < 10) return bad('phone', 'Please add a phone number.');
+      var need = { line1: 'Please add your street address.', city: 'Please add your city.', state: 'Please add your state.', zip: 'Please add your ZIP or postal code.' };
+      for (var f in need) if (!d.address[f]) return bad(f, need[f]);
       if (!(window.tacheoReady && window.tacheoReady())) return say('Checkout isn\'t switched on yet. Please use the Message page.', 'bad');
-      var btn = form.querySelector('button[type=submit]'); btn.disabled = true; say('Sending…');
+      var btn = form.querySelector('button[type=submit]'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…'; say('');
       window.tacheoSend(d).then(function (res) {
         if (!res.ok) throw new Error(res.error || 'not sent');
-        // The status line sits inside the form, which is hidden once the cart is empty, so the confirmation goes in the cart area.
-        save([]); render(); form.reset(); form.hidden = true; say('');
-        list.innerHTML = '<p class="rstatus ok" id="order-sent" role="status" tabindex="-1"><b>Order sent.</b> I\'ll email ' + esc(d.email) + ' to confirm it, with payment details (Zelle preferred).</p>' +
-          '<p class="muted"><a href="shop.html">Back to the shop</a></p>';
-        var done = document.getElementById('order-sent'); done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
+        btn.textContent = 'Sent ✓'; btn.classList.add('sent');
+        return new Promise(function (go) { setTimeout(go, 700); }).then(function () {
+          // The status line sits inside the form, which is hidden once the cart is empty, so the confirmation goes in the cart area.
+          save([]); render(); form.reset(); form.hidden = true; say('');
+          list.innerHTML = '<p class="rstatus ok" id="order-sent" role="status" tabindex="-1"><b>Order sent.</b> I\'ll email ' + esc(d.email) + ' to confirm it, with payment details (Zelle preferred).</p>' +
+            '<p class="muted"><a href="shop.html">Back to the shop</a></p>';
+          var done = document.getElementById('order-sent'); done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
+        });
       }).catch(function (e) { say('That didn\'t go through (' + (e && e.message || 'network') + '). Please try again in a minute.', 'bad'); })
-        .then(function () { btn.disabled = false; });
+        .then(function () { btn.disabled = false; btn.textContent = label; btn.classList.remove('sent'); });
     });
   }
   badge();
