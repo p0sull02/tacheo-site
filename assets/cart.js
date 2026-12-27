@@ -220,8 +220,11 @@
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; say('Sending…');
       window.tacheoSend(d).then(function (res) {
         if (!res.ok) throw new Error(res.error || 'not sent');
-        save([]); render(); form.reset(); form.hidden = true;
-        say('Order sent. I\'ll email you to confirm it, with payment details (Zelle preferred).', 'ok');
+        // The status line sits inside the form, which is hidden once the cart is empty, so the confirmation goes in the cart area.
+        save([]); render(); form.reset(); form.hidden = true; say('');
+        list.innerHTML = '<p class="rstatus ok" id="order-sent" role="status" tabindex="-1"><b>Order sent.</b> I\'ll email ' + esc(d.email) + ' to confirm it, with payment details (Zelle preferred).</p>' +
+          '<p class="muted"><a href="shop.html">Back to the shop</a></p>';
+        var done = document.getElementById('order-sent'); done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
       }).catch(function (e) { say('That didn\'t go through (' + (e && e.message || 'network') + '). Please try again in a minute.', 'bad'); })
         .then(function () { btn.disabled = false; });
     });
