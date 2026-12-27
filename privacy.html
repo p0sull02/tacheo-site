@@ -84,7 +84,16 @@
     <p>Tacheo checks for a newer version by reading one small file from Google Drive; it sends nothing about you or your instruments. A diagnosis report goes to me only when you press <b>Send to Sully</b>, with the name and contact you type in. Everything else (shots, calibrations, backups, logs) stays in Tacheo's folder on your computer.</p>
 
     <h2>CartoTable</h2>
-    <p>CartoTable never uploads survey data or cave locations. Online map tiles, online elevation and the geology lookup are off until you turn them on, each with a warning that the server learns the area you're looking at.</p>
+    <p>CartoTable uploads survey data or a cave's location only when you press <b>Share this map online</b> and answer yes (see the next section). Online map tiles, online elevation and the geology lookup are off until you turn them on, each with a warning that the server learns the area you're looking at.</p>
+
+    <h2 id="shared-maps">Shared web maps and Google Drive</h2>
+    <p><b>Share this map online</b> in CartoTable puts a map into <em>your own</em> Google Drive and gives you a link to text. It happens only when you press the button and answer yes.</p>
+    <p><b>Signing in.</b> You sign in on Google's own page in your browser. Topside never sees your Google password. It asks Google for one permission: to see, add and change the files it created itself. It cannot see or touch anything else in your Drive.</p>
+    <p><b>What Topside reads from your Google account.</b> Your account's name and email address, to show you which account is signed in, and the three files of each map it put in your Drive. Nothing else.</p>
+    <p><b>What it stores, and where.</b> The sign-in is kept on your own computer, locked to your Windows account. The map's files are kept in your Drive, in a folder named "Topside web maps". They are locked with the map's password before they leave your computer, so Google cannot read them. Nothing is sent to me or to any server of mine: I have no copy of your maps, your password or your Google details.</p>
+    <p><b>Who can see a shared map.</b> Anyone who has the link (and the password, if you left it out of the link). The map shows the cave's location, its line plot, sinkholes and the public property records for the area. The page at tacheodevice.com/map reads the files straight from Google in the visitor's browser, so Google sees that request; this site only serves the page itself.</p>
+    <p><b>Taking it back.</b> <b>Stop sharing this map</b> in CartoTable makes the link stop working. Deleting the files from the "Topside web maps" folder removes them. <b>Sign out of Google</b> forgets the sign-in on your computer, and you can remove Topside's access at any time in your Google account under Security, "Your connections to third-party apps and services".</p>
+    <p>Topside's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
     <h2>The phone app</h2>
     <p>The Tacheo app for Android has no accounts, ads or analytics, and nothing is sold or shared. Your surveys, sketches and maps stay on the phone and go only where you send them: your own computer when you sync, or a file you choose to share.</p>
