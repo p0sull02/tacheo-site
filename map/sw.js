@@ -1,5 +1,5 @@
 /* Topside shared map: keeps the page's own files on the device so the link opens with no signal. Map data is kept by the page itself. */
-var V = 'ts-webmap-4';
+var V = 'ts-webmap-5';
 var SHELL = ['index.html', 'app.js', 'config.js', 'manifest.webmanifest', 'lib/maplibre-gl.js', 'lib/maplibre-gl.css', 'lib/pmtiles.js', 'lib/contour.js', 'lib/fonts/f/0-255.pbf'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V && k.indexOf('ts-webmap-') === 0; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
