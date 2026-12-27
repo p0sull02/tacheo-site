@@ -27,6 +27,7 @@
 .g-note{border-left:4px solid #ff6a1f;padding:8px 14px;margin:14px 0}
 .g-reset{border:4px double currentColor;border-radius:4px;padding:10px 16px;margin:20px 0}
 .g-reset h3{margin:0 0 8px;font-size:20px;text-transform:uppercase;letter-spacing:.03em;border-bottom:2px solid currentColor;padding-bottom:6px}
+.g-fig{margin:16px 0;border:1px solid var(--rule);border-radius:6px;padding:16px}.g-fig img{display:block;width:100%;height:auto}.g-fig figcaption{margin-top:8px;font-size:15px;line-height:1.5}
 .g-small{font-size:15px}.g-sig{margin-top:22px;font-weight:700}.g-sig span{font-weight:400;opacity:.7}
 .guide table{border-collapse:collapse;margin:8px 0}.guide td{padding:4px 18px 4px 0;vertical-align:top}.guide td:first-child{font-weight:600;opacity:.75}
 </style>
@@ -86,12 +87,13 @@
 <li><b>If that does nothing:</b> hold <b>either button for about 20 seconds</b>. The power latch cuts the power in hardware, whatever the software is doing. Then switch it on again.</li><li><b>XIAO reset:</b> unscrew the cap and press the XIAO's small reset button with a <b>wooden toothpick</b>. <b>Never use anything metal</b>: a metal tip can rip the reset button off the board. One press restarts it. Two quick presses put it in update mode, and Topside can then reinstall the firmware (see "Installing firmware updates").</li></ol>
 <p>Still stuck? Email me at <a href="mailto:p0sull02@gmail.com">p0sull02@gmail.com</a> or message me on Facebook.</p></div>
 <h2>Getting started</h2>
-<ol><li>Charge it fully with a USB-C cable.</li>
+<ol><li>Charge it fully with a USB-C cable. The port is under the orange screw cap on the side: unscrew the cap, plug the cable in, and screw the cap back on when you're done (<a href="#charging">picture below</a>).</li>
 <li>Install the Tacheo app on your phone and Topside on your computer (see below).</li>
 <li>Install firmware 1.17.52 with Topside, then calibrate outdoors with the USB cable unplugged (<a href="#first-survey">steps above</a>).</li>
 <li>Run <b>Menu &gt; Calibrate &gt; Check</b> to confirm the calibration is good.</li>
 <li>Pair your unit with the app and take a few test shots before you go underground.</li></ol>
 <p><b>Turning it on.</b> Your TD-2 has a power latch. When it is off, the latch disconnects the cells completely, so it draws almost nothing (a few microamps) in storage or in your pack. To switch on: <b>click a button once to engage the latch, then click twice to turn it on.</b> The extra clicks mean a bump in a pack can't switch it on by accident. With USB plugged in it starts on its own to the charge screen.</p>
+<figure class="g-fig" id="charging"><img src="assets/img/td2-charging.webp" loading="lazy" width="1200" height="900" alt="Drawing of a TD-2 with its orange screw cap taken off and set beside it, and a USB-C cord plugged into the port inside the threaded neck the cap came off."><figcaption><b>Where the cord plugs in.</b> Unscrew the orange cap on the side of the case. The USB-C port is inside the threaded neck under it, and it is the same port for charging and for updates. The cap is snug because its O-ring seals the port. It is only a cover: unscrewing it doesn't touch the sensors or change your calibration.</figcaption></figure>
 <p>Your serial number is on the back of the case. Keep a note of it: you'll need it for updates and warranty claims.</p>
 <p class="g-small"><b>Care.</b> The case is sealed and water-resistant, not waterproof. Don't submerge it. Keep the cap screwed on and the USB port covered in the cave, and rinse mud off with fresh water rather than soaking it. Don't open the case: it's sealed, and opening it voids the warranty.</p>
 
