@@ -36,7 +36,7 @@
   /* a view: orthographic, looking along heading az (deg), from el (deg) above, centred on world point c at canvas x, y */
   function View(ctx, az, el, scale, c, x, y) {
     var a = az * D2R, e = el * D2R, ca = Math.cos(a), sa = Math.sin(a), ce = Math.cos(e), se = Math.sin(e);
-    this.ctx = ctx; this.s = scale;
+    this.ctx = ctx; this.s = scale; this.az = az; this.el = el;
     this.raw = function (p) { var d = -p[0] * sa + p[1] * ca; return [p[0] * ca + p[1] * sa, p[2] * ce + d * se, d * ce - p[2] * se]; };
     var o = this.raw(c);
     this.p = function (q) { var r = this.raw(q); return [x + (r[0] - o[0]) * scale, y - (r[1] - o[1]) * scale]; };
@@ -77,7 +77,7 @@
         .forEach(function (f) { if (seen(f[0])) face(f[1], col, f[0]); });
     }
     function drum(base, r, h, ax, col, n) {                       // a short cylinder standing out along +y or +z
-      var top = base.slice(); top[ax === 'z' ? 2 : 1] += h; var a = circle(base, r, ax, 20), b = circle(top, r, ax, 20), i, j, m;
+      var top = base.slice(); top[ax === 'z' ? 2 : 1] += h; var a = circle(base, r, ax, 20), b = circle(top, ax === 'z' ? r * 0.68 : r, ax, 20), i, j, m;
       for (i = 0; i < 20; i++) { j = (i + 1) % 20; m = (i + 0.5) / 20 * 2 * Math.PI; var nn = ax === 'z' ? [Math.cos(m), Math.sin(m), 0] : [Math.cos(m), 0, Math.sin(m)]; if (seen(nn)) V.poly([a[i], a[j], b[j], b[i]].map(W), lit(col, nn), lit(col, nn), 0.6); }
       if (seen(n)) face(b, col, n);
     }
@@ -118,6 +118,76 @@
     if (seen([0, 0, 1])) deck();
     if (seen([0, 1, 0])) cap();
     return { laser: W([52.5, 5, 17]), screen: W([-15, 0, 39]), sel: W([40.6, -20, 39]), selSeen: seen([0, 0, 1]), W: W, up: N([0, 0, 1]), fwd: N([1, 0, 0]) };
+  }
+  /* The same unit from the case CAD: the shell the site's 3-D viewer shows (assets/3d/td2.t3d), drawn with WebGL on one hidden
+     canvas and copied into the pictures. drawUnit() above is what a browser that can't do that gets. */
+  var GLX = null, SEL = [40.4, -20.1], MENU = [23, -20.1], R3 = 72;
+  var TINT = { base: [0.30, 0.325, 0.345], lid: [0.44, 0.47, 0.495], black: [0.135, 0.145, 0.155], accent: [1, 0.40, 0.12], brass: [0.80, 0.62, 0.27] };
+  // the file's box, longest side 1, to the frame used here in mm: x ahead, y left, z up from the bottom
+  function mm(x, y, z) { return [y * 107 - 1, 4.76 - x * 107, z * 107 + 19.25]; }
+  function readModel(buf) {
+    var b = new Uint8Array(buf), hl = b[0] | b[1] << 8 | b[2] << 16, head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + hl))), o = 4 + hl;
+    var parts = head.parts.map(function (pt) {
+      var nv = pt[1], ni = pt[2], a = [0, 1, 2].map(function () { var f = new Float32Array(nv), v = 0; for (var i = 0; i < nv; i++) { var z = b[o + i] | b[o + nv + i] << 8; v += z & 1 ? -((z + 1) >> 1) : z >> 1; f[i] = v / 4095 - 0.5; } o += 2 * nv; return f; });
+      var vert = new Float32Array(nv * 6), i, q, nn = new Int8Array(buf.slice(o, o + 3 * nv)); o += 3 * nv;
+      for (i = 0; i < nv; i++) { q = mm(a[0][i], a[1][i], a[2][i]); vert.set([q[0], q[1], q[2], nn[nv + i] / 127, -nn[i] / 127, nn[2 * nv + i] / 127], i * 6); }
+      var idx = new Uint32Array(ni), hi = -1; for (i = 0; i < ni; i++) { var c = b[o + i] | b[o + ni + i] << 8 | b[o + 2 * ni + i] << 16, v = hi + 1 - c; idx[i] = v; if (v > hi) hi = v; } o += 3 * ni;
+      return { tint: TINT[pt[0]] || TINT.lid, black: pt[0] === 'black', lid: pt[0] === 'lid', vert: vert, idx: idx };
+    });
+    // that shell has no underside: close it
+    var und = []; PLAN.forEach(function (p) { und.push(p[0] * 0.985, p[1] * 0.985, 0.4, 0, 0, -1); });
+    parts.push({ tint: TINT.base, vert: new Float32Array(und), idx: new Uint32Array([].concat.apply([], PLAN.slice(2).map(function (_, i) { return [0, i + 1, i + 2]; }))) });
+    parts.push({ tint: [0.02, 0.05, 0.06], vert: new Float32Array([-46, -18.5, 35.8, 0, 0, 1, 6.6, -18.5, 35.8, 0, 0, 1, 6.6, 18.5, 35.8, 0, 0, 1, -46, 18.5, 35.8, 0, 0, 1]), idx: new Uint32Array([0, 1, 2, 0, 2, 3]) });   // the dark edge round the glass
+    var e = head.screen;
+    return { parts: parts, glass: [mm(e[0], e[1], e[2]), mm(e[3], e[4], e[5])] };
+  }
+  function glStart(model) {
+    var cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); if (!gl) return null;
+    function sh(t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+    function prog(v, f) { var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'p'); gl.bindAttribLocation(p, 1, 'n'); gl.linkProgram(p); var u = {}; ['q', 'cam', 'eye', 'tint', 'sel', 'menu', 'press', 'lid'].forEach(function (k) { u[k] = gl.getUniformLocation(p, k); }); return { p: p, u: u }; }
+    var PUT = 'uniform mat3 q,cam;vec4 put(vec3 a){vec3 v=cam*(q*(a-vec3(0.,0.,17.)));return vec4(v.x/' + R3 + '.,v.y/' + R3 + '.,v.z/200.,1.);}';
+    var solid = prog('attribute vec3 p,n;uniform vec3 tint;uniform vec2 sel,menu;uniform vec2 press;varying vec3 col,nw,at;' + PUT +
+      'void main(){vec3 a=p,t=tint;if((press.x>.5&&distance(a.xy,sel)<8.3||press.y>.5&&distance(a.xy,menu)<8.3)&&a.z>32.){t=vec3(1.,.4,.12);a.z-=1.6;}gl_Position=put(a);nw=q*n;col=t;at=p;}',
+      'precision highp float;varying vec3 col,nw,at;uniform vec3 eye;uniform float lid;void main(){vec3 col1=col;' +
+      'if(lid>.5&&(at.z>32.6&&at.x>-49.&&at.x<8.6&&abs(at.y)<22.||at.z>31.2&&at.x>8.&&at.x<49.5&&at.y>-31.5&&at.y<28.5))col1=vec3(.17,.18,.19);vec3 n=normalize(nw);float e=dot(n,eye);if(e<0.)n=-n;' +
+      'float l=.62+.34*max(0.,dot(n,normalize(vec3(-.45,-.5,.75))))+.16*n.z;float g=pow(max(0.,dot(n,normalize(eye+normalize(vec3(-.45,-.5,.75))))),26.)*.16;' +
+      'gl_FragColor=vec4(col1*l*mix(.6,1.,smoothstep(0.,.28,abs(e)))+g,1.);}');
+    var flat = prog('attribute vec3 p;attribute vec2 n;varying vec2 t;' + PUT + 'void main(){gl_Position=put(p);t=n;}', 'precision mediump float;varying vec2 t;uniform sampler2D s;void main(){gl_FragColor=vec4(texture2D(s,t).rgb,1.);}');
+    function mesh(vert, n2, idx) {
+      var va = gl.createVertexArray(), st = (3 + n2) * 4; gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, vert, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, n2, gl.FLOAT, false, st, 12);
+      return { va: va, n: idx.length };
+    }
+    var parts = model.parts.map(function (p) { var m = mesh(p.vert, 3, p.idx); m.tint = p.tint; m.black = p.black; m.lid = p.lid; return m; });
+    // the glass: its text runs from the laser end to the back, its top is on the button side
+    var a = model.glass[0], b = model.glass[1], x0 = Math.max(a[0], b[0]), x1 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), z = a[2];
+    var glass = mesh(new Float32Array([x0, y0, z, 0, 0, x1, y0, z, 1, 0, x0, y1, z, 0, 1, x1, y1, z, 1, 1]), 2, new Uint32Array([0, 1, 2, 2, 1, 3]));
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.enable(gl.DEPTH_TEST);
+    var page = document.createElement('canvas'); page.width = 640; page.height = 480; var pc = page.getContext('2d'); pc.scale(2, 2);
+    return { lost: function () { return gl.isContextLost(); }, draw: function (px, q, az, el, opt) {
+      px = Math.max(16, Math.min(1600, Math.round(px))); if (cv.width !== px) cv.width = cv.height = px;
+      gl.viewport(0, 0, px, px); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      var Q = qRot(q, [1, 0, 0]).concat(qRot(q, [0, 1, 0]), qRot(q, [0, 0, 1])), A = az * D2R, E = el * D2R, ca = Math.cos(A), sa = Math.sin(A), ce = Math.cos(E), se = Math.sin(E);
+      var CAM = [ca, -sa * se, -sa * ce, sa, ca * se, ca * ce, 0, ce, -se];
+      function use(g) { gl.useProgram(g.p); gl.uniformMatrix3fv(g.u.q, false, Q); gl.uniformMatrix3fv(g.u.cam, false, CAM); }
+      use(solid); gl.uniform3f(solid.u.eye, sa * ce, -ca * ce, se); gl.uniform2fv(solid.u.sel, SEL); gl.uniform2fv(solid.u.menu, MENU);
+      parts.forEach(function (m) { gl.uniform3fv(solid.u.tint, m.tint); gl.uniform1f(solid.u.lid, m.lid ? 1 : 0); gl.uniform2f(solid.u.press, m.black && opt.press ? 1 : 0, m.black && opt.menu ? 1 : 0); gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); });
+      if (opt.screen) opt.screen(pc); else { pc.fillStyle = '#000C10'; pc.fillRect(0, 0, 320, 240); }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page); gl.generateMipmap(gl.TEXTURE_2D);
+      use(flat); gl.bindVertexArray(glass.va); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_INT, 0);
+      return cv;
+    } };
+  }
+  function unit(V, pos, q, k, opt) {                              // draws it either way; gives back where its parts are
+    opt = opt || {};
+    if (!GLX || GLX.lost()) return drawUnit(V, pos, q, k, opt);
+    var c = V.ctx, m = c.getTransform ? c.getTransform().a : 1, half = R3 * k * V.s, o = V.p(pos);
+    c.drawImage(GLX.draw(half * 2 * m * (half * m > 400 ? 1 : 1.5), q, V.az, V.el, opt), o[0] - half, o[1] - half, half * 2, half * 2);
+    function W(p) { return add(pos, qRot(q, [p[0], p[1], p[2] - ZC]), k); }
+    return { laser: W([52.5, -7, 17]), sel: W([SEL[0], SEL[1], 38.5]), menu: W([MENU[0], MENU[1], 38.5]), selSeen: V.toward(qRot(q, [0, 0, 1])) > 0.05, W: W };
   }
   // how far the unit's middle stands off a surface with normal n
   function standOff(q, n) {
@@ -270,13 +340,13 @@
   };
   function drawScene(c, w, h, st) {
     var b = st.b, key = st.si === undefined ? 'none' : STEPS[st.si].key, f = FRAME[key], F = Math.max(13, Math.min(20, w * 0.028));
-    var s = Math.min(w / (f[1] - f[0]), h / (f[3] - f[2])) * 0.97, hd = 0, az = -20;
-    if (key === 'B') { hd = -90; az = -110; if (b.kind === 'find') { var k = ease((st.t - 0.2) / 1.2); hd = -90 * k; az = -20 - 90 * k; } }
+    var s = Math.min(w / (f[1] - f[0]), h / (f[3] - f[2])) * 0.97, hd = 0, az = -8;
+    if (key === 'B') { hd = -90; az = -98; if (b.kind === 'find') { var k = ease((st.t - 0.2) / 1.2); hd = -90 * k; az = -8 - 90 * k; } }
     var bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#DCE5ED'); bg.addColorStop(1, C.paper); c.fillStyle = bg; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(47,108,170,.13)'; c.lineWidth = 1.2;     // contour lines, as on the page headers
     for (var i = 0; i < 6; i++) { c.beginPath(); c.ellipse(w * 0.82, h * 0.1, w * (0.1 + i * 0.075), h * (0.09 + i * 0.085), -0.25, 0, 7); c.stroke(); }
     // the frame's middle, turned with the camera
-    var mid = (f[0] + f[1]) / 2, ma = (az + 20) * D2R, V = new View(c, az, 11, s, [mid * Math.cos(ma), mid * Math.sin(ma), (f[2] + f[3]) / 2], w / 2, h / 2);
+    var mid = (f[0] + f[1]) / 2, ma = (az + 8) * D2R, V = new View(c, az, 11, s, [mid * Math.cos(ma), mid * Math.sin(ma), (f[2] + f[3]) / 2], w / 2, h / 2);
     var U = null, dir = qRot(yaw(hd), qRot(pitch(st.si > 1 ? STEPS[st.si].pitch : 0), [1, 0, 0])), LEN = key === 'C' || key === 'D' ? 3.0 : 3.1, tgt = null;
     if (st.si > 1) tgt = add(qRot(yaw(hd), heldAt(STEPS[st.si].pitch)), dir, LEN);
 
@@ -318,47 +388,68 @@
     }
     caver(V, st, hd, function () {
       var wq = qMul(yaw(hd), st.q), wp = qRot(yaw(hd), st.pos);
-      U = drawUnit(V, wp, wq, K, { press: st.press });
+      U = unit(V, wp, wq, K, { press: st.press, menu: st.menu, screen: function (x) { drawScreen(x, st); } });
       if (st.beam && tgt) V.line([U.laser, tgt], C.red, -Math.max(2, s * 0.014));
     });
     if (st.si !== undefined && st.beam && tgt) { var d = V.p(tgt); c.fillStyle = C.red; c.beginPath(); c.arc(d[0], d[1], Math.max(3, 0.032 * s), 0, 7); c.fill(); }
   }
 
-  /* the unit close up, seen from behind the caver */
+  /* the unit close up, square from the caver's right side: level looks level, and a steep aim shows its real angle */
   function drawClose(c, w, h, st, still) {
     c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
-    var key = st.si === undefined ? 'none' : STEPS[st.si].key, k = 0.01, F = Math.max(12, Math.min(17, w * 0.06));
-    var table = (key === 'slope' || key === 'flat') && st.b.kind === 'hold', held = st.si > 1, s = Math.min(w, h * 1.12) / (table ? 2.2 : held ? 1.95 : 1.4), cz = table ? 0.26 : 0;
-    var V = new View(c, -66, key === 'D' ? 66 : key === 'C' ? 6 : 30, s, [0.12, 0, cz], w * 0.5, h * 0.55), pos = [0, 0, 0];
+    var key = st.si === undefined ? 'none' : STEPS[st.si].key, k = 0.01, F = Math.max(12, Math.min(18, w * 0.055)), hold = st.b.kind === 'hold';
+    var table = st.si < 2 && hold, held = st.si > 1, up0 = key === 'C', dn = key === 'D', sl = key === 'slope';
+    var s = Math.min(w, h * 1.16) / (table ? 2.3 : held ? 2.5 : 1.55), mid = table ? [0, 0, sl ? 0.1 : 0.5] : held ? [up0 || dn ? 0.45 : 0.58, 0, up0 ? 0.4 : dn ? -0.3 : -0.12] : [0, 0, 0];
+    var V = new View(c, table ? (sl ? -10 : -5) : held ? 0 : -14, held ? 20 : table ? 26 : 48, s, mid, w * 0.5, h * 0.5), pos = [0, 0, 0];
+    var fwd = qRot(st.q, [1, 0, 0]), up = qRot(st.q, [0, 0, 1]);
     if (table) {
-      var n = key === 'slope' ? SN : [0, 0, 1], Q = key === 'slope' ? SQ : yaw(0), lift = (st.lift || 0) * 0.35;
-      V.poly([[-0.92, -0.86], [0.92, -0.86], [0.92, 0.86], [-0.92, 0.86]].map(function (a) { return qRot(Q, [a[0], a[1], 0]); }), C.rockT, C.rockD, 1.5);
-      if (key === 'slope') { text(V, qRot(Q, [0.8, 0.52, 0]), 'UPHILL', C.ink2, F * 0.86); text(V, qRot(Q, [-0.9, 0.05, 0]), 'DOWNHILL', C.ink2, F * 0.86); }
+      var n = sl ? SN : [0, 0, 1], Q = sl ? SQ : yaw(0), lift = (st.lift || 0) * 0.35, e = 0.88, y = -0.62;
+      function on(x, yy) { return qRot(Q, [x, yy, 0]); }
+      V.poly([on(-e, y), on(e, y), on(e, 0.62), on(-e, 0.62)], C.rockT, C.rockD, 1.5);
+      var lo = on(-e, y), hi = on(e, y), z0 = lo[2] - (sl ? 0.04 : 0.16);
+      V.poly([lo, hi, [hi[0], hi[1], z0], [lo[0], lo[1], z0]], C.rock, C.rockD, 1.5);
+      if (sl) {
+        var g = []; for (var i = 0; i <= 10; i++) { var a = SLOPE * i / 10 * D2R; g.push([lo[0] + Math.cos(a) * 0.62, lo[1], z0 + 0.04 + Math.sin(a) * 0.62]); }
+        V.line(g, C.blue, -2.5); text(V, [lo[0] + 0.95, lo[1], z0 + 0.15], '20–40°', C.blue, F);
+        if (st.b.hold === 1 || st.b.hold === 2) text(V, on(0.72, 0.5), 'uphill', C.ink2, F, 0, -F);
+      }
       pos = add([0, 0, 0], n, standOff(st.q, n) * k + lift);
       if (lift < 0.01) V.poly(PLAN.map(function (a) { var p = add(pos, qRot(st.q, [a[0], a[1], -ZC]), k), d = p[0] * n[0] + p[1] * n[1] + p[2] * n[2]; return add(p, n, -d); }), 'rgba(28,34,38,.16)');
     }
-    var fwd = qRot(st.q, [1, 0, 0]), up = qRot(st.q, [0, 0, 1]), a0, a1;
-    function laser() {
-      var o = add(add(pos, fwd, 52.5 * k), qRot(st.q, [0, 5, 0]), k), L = table ? (Math.abs(fwd[2]) > 0.9 ? 0.5 : 0.62) : 1.15;
-      if (fwd[2] < -0.9 || !(table || st.beam)) return;
-      if (!table) { V.line([o, add(o, fwd, L)], C.red, -Math.max(3, s * 0.03)); return; }
-      arrowTo(o, add(o, fwd, L * 0.8), C.red);                    // on the rock there is no beam to follow: an arrow shows the laser end
-    }
     function arrowTo(a, b, col) {
-      var p = V.p(a), q = V.p(b), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), z = s * 0.09; if (l < 4) return; dx /= l; dy /= l;
-      c.strokeStyle = c.fillStyle = col; c.lineWidth = Math.max(4, s * 0.05); c.lineCap = 'butt'; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0] - dx * z, q[1] - dy * z); c.stroke();
-      c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[0] - dx * z * 1.7 - dy * z, q[1] - dy * z * 1.7 + dx * z); c.lineTo(q[0] - dx * z * 1.7 + dy * z, q[1] - dy * z * 1.7 - dx * z); c.fill();
+      var p = V.p(a), q = V.p(b), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), z = s * 0.08; if (l < z * 1.5) return false; dx /= l; dy /= l;
+      c.strokeStyle = c.fillStyle = col; c.lineWidth = Math.max(3, s * 0.045); c.lineCap = 'butt'; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0] - dx * z, q[1] - dy * z); c.stroke();
+      c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[0] - dx * z * 1.7 - dy * z, q[1] - dy * z * 1.7 + dx * z); c.lineTo(q[0] - dx * z * 1.7 + dy * z, q[1] - dy * z * 1.7 - dx * z); c.fill(); return true;
     }
-    function arrow() {
-      a0 = add(add(pos, up, 24 * k), fwd, -0.15); a1 = add(add(pos, up, 72 * k), fwd, -0.15); if (table && up[2] < -0.5) return; arrowTo(a0, a1, C.blue);
-      var tip = V.p(a1), o = V.p(a0), dx = tip[0] - o[0], dy = tip[1] - o[1]; if (Math.hypot(dx, dy) < s * 0.2) return;
-      if (dx < -s * 0.2) text(V, a1, 'screen', C.blue, F, F * 0.4, -F * 1.1); else text(V, a1, 'screen', C.blue, F, F * 0.8, -F * 0.3, 'left');
+    function label(t, x, y) { c.font = '700 ' + F + 'px "Barlow",sans-serif'; var tw = c.measureText(t).width / 2 + 3; text({ ctx: c, p: function () { return [Math.max(tw, Math.min(w - tw, x)), Math.max(F * 0.7, y)]; } }, null, t, C.red, F); }
+    var from = add(add(pos, fwd, 52.5 * k), qRot(st.q, [0, -7, 0]), k), far = key === 'A' || key === 'B' ? 1.0 : 0.86;
+    function laser() {
+      if (table) {
+        var dn1 = fwd[2] < -0.9, f0 = dn1 ? [0.52, -0.2, 0.55] : from, t = dn1 ? [0.52, -0.2, 0.08] : add(from, fwd, fwd[2] > 0.9 ? 0.3 : 0.42);
+        if (arrowTo(f0, t, C.red)) { var P0 = V.p(f0), P1 = V.p(t), steep = Math.abs(P1[1] - P0[1]) > Math.abs(P1[0] - P0[0]); label('laser', P1[0] + (steep ? F * 1.9 : 0), P1[1] + (steep ? 0 : P1[1] > P0[1] + 2 ? F : -F)); }
+      }
+      if (held && st.beam) {
+        var m = add(from, fwd, far), p = V.p(m); V.line([from, m], C.red, -Math.max(2.5, s * 0.025));
+        c.fillStyle = '#fff'; c.strokeStyle = C.ink; c.lineWidth = Math.max(1.5, s * 0.018); c.beginPath(); c.arc(p[0], p[1], s * 0.14, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = C.red; c.beginPath(); c.arc(p[0], p[1], Math.max(3, s * 0.035), 0, 7); c.fill(); text(V, m, key, C.ink, F * 1.3, up0 || dn ? -s * 0.14 - F * 0.9 : 0, up0 || dn ? 0 : -s * 0.14 - F);
+      }
     }
-    var laserFar = V.raw(fwd)[2] > 0, upFar = V.toward(up) < 0;
-    if (laserFar) laser(); if (upFar) arrow();
-    var U = drawUnit(V, pos, st.q, k, { press: st.press, screen: function (x) { drawScreen(x, st); } });
-    if (!laserFar) laser();
-    if (!still && st.press && U.selSeen) { var e = V.p(U.sel); c.strokeStyle = C.orange; c.lineWidth = 3; c.beginPath(); c.arc(e[0], e[1], s * 0.15 + 3 * Math.sin(st.t * 14), 0, 7); c.stroke(); }
+    if (held && st.beam && (up0 || dn)) {                          // how steep: a level line through the unit, and the angle down or up from it
+      V.line([[-0.1, 0, 0], [1.55, 0, 0]], C.ink2, -2, [6, 5]); text(V, [1.5, 0, 0], 'level', C.ink2, F, 0, up0 ? F * 0.9 : -F * 0.9, 'right');
+      var arc = [], pt = Math.asin(fwd[2]); for (var j = 0; j <= 12; j++) arc.push([Math.cos(pt * j / 12) * 0.86, 0, Math.sin(pt * j / 12) * 0.86]);
+      V.line(arc, C.blue, -3); text(V, [Math.cos(pt / 2) * 0.93, 0, Math.sin(pt / 2) * 0.93], '45°+', C.blue, F * 1.1, 0, 0, 'left');
+    }
+    var behind = V.raw(fwd)[2] > 0.05; if (behind || held) laser();
+    var U = unit(V, pos, st.q, k, { press: st.press, menu: st.menu, screen: function (x) { drawScreen(x, st); } });
+    if (!behind && !held) laser();
+    if (held && hold) {                                            // the roll, seen along the laser from behind the unit
+      var R = s * 0.36, cx = up0 || dn ? R + 5 : w - R - 5, cy = up0 ? R + 5 + (still ? 0 : F) : h - R - 5, B = new View(c, -90, 0, R / 0.62, [0, 0, 0], cx, cy), rq = qMul(pitch(-Math.asin(Math.max(-1, Math.min(1, fwd[2]))) / D2R), st.q), ru = qRot(rq, [0, 0, 1]);
+      c.fillStyle = C.tint; c.strokeStyle = C.level; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill(); c.stroke();
+      unit(B, add([0, 0, 0], ru, -0.09), rq, 0.0078, {});
+      var S0 = s, a0 = add([0, 0, 0], ru, 0.1), a1 = add([0, 0, 0], ru, 0.56); s = S0 * 1.25; var o = V; V = B; arrowTo(a0, a1, C.blue); V = o; s = S0;
+      if (!still) { c.font = '600 ' + Math.max(11, F * 0.8) + 'px "Barlow",sans-serif'; c.fillStyle = C.ink2; c.textAlign = 'center'; c.fillText('from behind', cx, cy - R - F * 0.55); }
+    }
+    if (!still && (st.press || st.menu) && U.selSeen) { var e1 = V.p(st.menu && U.menu ? U.menu : U.sel); c.strokeStyle = C.orange; c.lineWidth = 3; c.beginPath(); c.arc(e1[0], e1[1], s * 0.13 + 3 * Math.sin(st.t * 14), 0, 7); c.stroke(); }
   }
 
   /* ---- the player ---- */
@@ -375,7 +466,7 @@
     var stage = el('div', 'cb-stage'), scene = el('canvas'), cue = el('div', 'cb-cue'); scene.setAttribute('role', 'img'); stage.append(scene, cue);
     var pair = el('div', 'cb-pair'), f1 = el('figure'), f2 = el('figure'), close = el('canvas'), scr = el('canvas', 'cb-scr');
     close.setAttribute('role', 'img'); scr.setAttribute('role', 'img');
-    f1.append(close, el('figcaption', '', 'From behind you')); f2.append(scr, el('figcaption', '', 'The unit\'s screen')); pair.append(f1, f2);
+    f1.append(close, el('figcaption', '', 'From your right side')); f2.append(scr, el('figcaption', '', 'The unit\'s screen')); pair.append(f1, f2);
     var bar = el('div', 'cb-bar'), back = el('button', 'cb-btn', 'Back'), play = el('button', 'cb-btn cb-play', 'Pause'), next = el('button', 'cb-btn cb-next', 'Next');
     [back, play, next].forEach(function (b) { b.type = 'button'; }); bar.append(back, play, next);
     var dots = el('div', 'cb-dots'); dots.setAttribute('aria-hidden', 'true');
@@ -425,7 +516,7 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis && playing) kick(); }, { threshold: 0.15 }).observe(stage); else vis = true;
     if ('ResizeObserver' in window) new ResizeObserver(function () { draw(); }).observe(root); else window.addEventListener('resize', draw);
     waiting.push(draw); if (still) t = restT(); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    root.calib = { go: go, seek: function (i, x) { bi = i; t = x; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, beats: BEATS };
+    root.calib = { unit: unit, View: View, screen: drawScreen, go: go, seek: function (i, x) { bi = i; t = x; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, beats: BEATS };
   }
   function pose(cv) {                                            // a still for the cheat sheet
     var n = +cv.getAttribute('data-calpose') - 1, bi = BEATS.findIndex(function (b) { return b.kind === 'hold' && b.step * 4 + b.hold === n; });
@@ -434,6 +525,8 @@
   }
   function start() {
     document.querySelectorAll('[data-calibrate]').forEach(mount); document.querySelectorAll('canvas[data-calpose]').forEach(pose);
+    if (window.DecompressionStream) fetch(BASE + '3d/td2.t3d?v=72938227').then(function (x) { if (!x.ok) throw 0; return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })
+      .then(function (b) { GLX = glStart(readModel(b)); waiting.forEach(function (f) { f(); }); }).catch(function () {});
     sheet.src = BASE + 'img/calibrate/screens.webp?v=01b29c94';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
