@@ -1,0 +1,42 @@
+/* Getting Started guide (getting-started.html). Copyright (C) 2026 Phillip M. Sullivan. Colors, fonts and spacing come from site.css. */
+.gs section{padding:64px 0}
+.gs .pagehead{padding:48px 0 32px}
+.gs-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px 32px;margin-top:24px}
+.gs-toc h2{font-size:1.4375rem;margin-bottom:8px}
+.gs-toc ol,.gs-toc ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gs-toc a{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;background:var(--panel);border:1px solid var(--rule);border-radius:6px;text-decoration:none;font-weight:600}
+.gs-toc a:hover{border-color:var(--orange)}
+.gs-toc a i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cyan);color:#fff;font:700 .875rem/28px var(--mono);text-align:center}
+.gs-toc a small{margin-left:auto;font-weight:400;color:var(--ink2);font-size:.875rem;text-align:right}
+.gs-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.gs-head i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--orange);color:var(--ink);font:700 1.25rem/44px var(--mono);text-align:center}
+.gs-say{max-width:62ch;color:var(--ink2);margin-top:12px}
+.gs figure{margin:0}
+.gs figcaption{color:var(--ink2);font-size:.9375rem;margin-top:8px}
+.gs .split{gap:48px;margin-top:24px}
+.gs-anim{margin-top:24px}
+.gs .steps b{font-weight:700}
+.gs .steps li>span{min-width:0}
+.gs-lcds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:24px}
+.split .gs-lcds{grid-template-columns:1fr 1fr;gap:16px}
+.gs-lcds img{border-radius:6px;border:6px solid var(--ink);width:100%}
+.gs-cap{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.gs-cap svg,.gs-cap img{display:block;width:100%;height:auto}
+.gs-turn{animation:gs-turn 2.4s ease-in-out infinite;transform-origin:688px 566px}
+@keyframes gs-turn{0%,15%{transform:rotate(24deg)}70%,100%{transform:rotate(-24deg)}}
+@media (prefers-reduced-motion:reduce){.gs-turn{animation:none}}
+.gs-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}
+.gs-key{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 24px}
+.gs-key h3{margin-bottom:8px}
+.gs-key p+p{margin-top:4px}
+.gs-tip{border-left:4px solid var(--cyan);background:var(--tint);border-radius:4px;padding:12px 16px;margin-top:24px;max-width:68ch}
+.gs-tip.warn{border-left-color:var(--orange);background:#FFF1E8}
+.gs h3.gs-sub{margin-top:48px}
+.gs-facts{width:100%;border-collapse:collapse;margin-top:24px;background:var(--panel)}
+.gs-facts th,.gs-facts td{text-align:left;vertical-align:top;padding:12px 16px;border:1px solid var(--rule)}
+.gs-facts th{width:32%;font-weight:600}
+.gs-next{margin-top:32px}
+.gs-fix{margin-top:24px;display:grid;gap:8px}
+.gs-fix details{background:var(--panel);border:1px solid var(--rule);border-radius:6px}
+.gs-fix summary{cursor:pointer;padding:12px 16px;min-height:48px;font-weight:600}
+.gs-fix details p{padding:0 16px 16px;color:var(--ink2);max-width:72ch}

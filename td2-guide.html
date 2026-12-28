@@ -14,7 +14,7 @@
 <meta property="og:image:alt" content="A Tacheo TD-2 cave survey instrument">
 <meta name="twitter:image" content="https://tacheodevice.com/assets/img/td2-share-paper.jpg">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/site.css?v=19808bbd">
+<link rel="stylesheet" href="assets/site.css?v=afd225ea">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#FFFFFF">
 <style>
@@ -44,6 +44,7 @@
     <a class="mark" href="index.html" aria-label="Tacheo home"><i aria-hidden="true"></i><span>TACHEO<sup class="tm">™</sup></span></a>
     <nav aria-label="Site">
       <ul>
+        <li><a href="getting-started.html">Get started</a></li>
         <li><a href="tacheo.html">TD-2</a></li>
         <li><a href="topside.html">Desktop</a></li>
         <li><a href="cartotable.html">CartoTable</a></li>
@@ -57,6 +58,7 @@
       <a class="btn" href="download.html">Download</a>
       <details class="mnav"><summary aria-label="Menu">Menu</summary>
         <ul>
+          <li><a href="getting-started.html">Get started</a></li>
           <li><a href="tacheo.html">TD-2</a></li>
           <li><a href="topside.html">Desktop</a></li>
           <li><a href="cartotable.html">CartoTable</a></li>
@@ -75,7 +77,8 @@
 <section class="guide"><div class="wrap">
 <h1>Welcome to your Tacheo<sup class="tm">™</sup> TD-2</h1>
 <p class="gsub">Cave survey, station to finished map</p>
-<div class="g-note" id="first-survey"><b>Before your first survey.</b> Your TD-2 needs two things first, in this order: <b>a firmware update, then a calibration</b>. It shipped without a calibration, and its bearings won't be right until both are done. <b>The update is out: version 1.17.52.</b><ol><li><b>Update.</b> Open Topside (restart it if it was already open), plug in your TD-2 and install <b>1.17.52</b> from <b>Updates and Upgrades &gt; TD</b>. The full steps are under <a href="#fw-update">Installing firmware updates</a>.</li><li><b>Calibrate.</b> Unplug the USB cable and go outdoors, away from vehicles, rebar and other metal. Choose <b>Menu &gt; Calibrate &gt; Normal &gt; All sensors</b> and follow the screen.</li></ol>Please don't survey with it until both are done.</div>
+<p><a class="btn" href="getting-started.html">Open the step-by-step Getting started guide</a></p>
+<div class="g-note" id="first-survey"><b>Before your first survey.</b> Your TD-2 needs two things first, in this order: <b>a firmware update, then a calibration</b>. It shipped without a calibration, and its bearings won't be right until both are done. <b>The update is out: version 1.17.52.</b><ol><li><b>Update.</b> Open Topside (restart it if it was already open), plug in your TD-2 and install <b>1.17.52</b> from <b>Updates and Upgrades &gt; TD</b>. The full steps are under <a href="#fw-update">Installing firmware updates</a>.</li><li><b>Calibrate.</b> Unplug the USB cable and go outdoors, away from vehicles, rebar and other metal. Choose <b>Menu &gt; Calibrate &gt; Normal &gt; All sensors</b> and <a href="calibrate.html">copy the caver</a>.</li></ol>Please don't survey with it until both are done.</div>
 <h2>Thank you</h2>
 <p>Thank you for backing Tacheo. You took a chance on a small, home-built cave survey instrument before it was finished, and that made this production run possible. Every TD-2 in this run was printed, assembled and sealed by hand, one unit at a time.</p>
 <p>You are one of the first 25 people to carry a TD-2, and I don't take that lightly. I'm grateful for your trust and your support, and I'm committed to getting this right. I'm relying heavily on you: your trips, your feedback and your bug reports are how this gets better.</p>
@@ -83,11 +86,11 @@
 
 <div class="g-reset"><h3>If your TD-2 freezes or acts up: hard reset it</h3>
 <p>There will be bugs, and I'll fix them fast. If the screen freezes, the buttons stop answering or it does something strange, <b>hard reset it</b>. Your shots and calibration are kept in flash and survive a reset.</p>
-<ol><li><b>Button reset:</b> hold <b>SHOT and MENU together for 3 seconds</b>. The unit shuts off, even if the screen is frozen. Let go, then switch it on again (see "Turning it on").</li>
+<ol><li><b>Button reset:</b> hold <b>both buttons (SEL and MENU) together for 3 seconds</b>. The unit shuts off, even if the screen is frozen. Let go, then switch it on again (see "Turning it on").</li>
 <li><b>If that does nothing:</b> hold <b>either button for about 20 seconds</b>. The power latch cuts the power in hardware, whatever the software is doing. Then switch it on again.</li><li><b>XIAO reset:</b> unscrew the cap and press the XIAO's small reset button with a <b>wooden toothpick</b>. <b>Never use anything metal</b>: a metal tip can rip the reset button off the board. One press restarts it. Two quick presses put it in update mode, and Topside can then reinstall the firmware (see "Installing firmware updates").</li></ol>
 <p>Still stuck? Email me at <a href="mailto:p0sull02@gmail.com">p0sull02@gmail.com</a> or message me on Facebook.</p></div>
 <h2>Getting started</h2>
-<ol><li>Charge it fully with a USB-C cable. The port is under the orange screw cap on the side: unscrew the cap, plug the cable in, and screw the cap back on when you're done (<a href="#charging">picture below</a>).</li>
+<ol><li>Charge it fully with a USB-C cable. The port is under the orange screw cap on the side: turn the cap left to take it off, plug the cable in, and screw the cap back on when you're done (<a href="#charging">picture below</a>).</li>
 <li>Install the Tacheo app on your phone and Topside on your computer (see below).</li>
 <li>Install firmware 1.17.52 with Topside, then calibrate outdoors with the USB cable unplugged (<a href="#first-survey">steps above</a>).</li>
 <li>Run <b>Menu &gt; Calibrate &gt; Check</b> to confirm the calibration is good.</li>
@@ -148,7 +151,7 @@
     <div class="fcols">
       <div><b>Tacheo</b><a href="tacheo.html">The instrument</a><a href="tacheo.html#specs">Specifications</a><a href="shop.html">Shop</a></div>
       <div><b>Software</b><a href="topside.html">Desktop</a><a href="cartotable.html">CartoTable</a><a href="phone.html">Phone app</a><a href="download.html">Downloads</a></div>
-      <div><b>Help</b><a href="support.html">Support and FAQ</a><a href="support.html#message">Message Sully</a><a href="https://p0sull02.github.io/cartotable-app/help.html">Phone app help</a><a href="download.html#windows-warning">If Windows warns you</a></div>
+      <div><b>Help</b><a href="getting-started.html">Getting started</a><a href="calibrate.html">How to calibrate</a><a href="support.html">Support and FAQ</a><a href="support.html#message">Message Sully</a><a href="https://p0sull02.github.io/cartotable-app/help.html">Phone app help</a><a href="download.html#windows-warning">If Windows warns you</a></div>
       <div><b>More</b><a href="about.html">About</a><a href="about.html#log">Development log</a><a href="privacy.html">Privacy</a></div>
     </div>
     <p>TD-2 screen pictures are drawn by its own firmware with example readings. Specifications may change. Reading other makers' instruments is in beta. Laser product: do not stare into the beam.</p>
