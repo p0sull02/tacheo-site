@@ -6,7 +6,7 @@
 'use strict';
 var $ = function (id) { return document.getElementById(id); };
 var enc = new TextEncoder(), dec = new TextDecoder();
-var M = null, KEY = null, D = null, map = null, pm = null, pmS = null, BAKED = false, demSrc = null, noTile = null, MAPID = '';
+var M = null, KEY = null, D = null, map = null, pm = null, pmS = null, BAKED = false, demSrc = null, ctSrc = null, noTile = null, MAPID = '';
 var FT = 3.280839895;
 /* A map kept in its maker's own Google Drive: the link names the Drive file of map.json (#g=...), and the three files are read
    straight from Google with this site's browser key. The files are still locked with the map's password. */
@@ -157,6 +157,59 @@ function shadeTile(z, x, y) {
     return pmS.getZxy(z, x, y).then(function (r) { return r && r.data ? r.data : CLEAR; });
   });
 }
+/* The ground the contours are cut from. The heights run through a cubic B-spline over cells of about 6 ft, so a line bends where
+   straight pieces from cell to cell showed close up, and every zoom from there in cuts the same surface, so lines meet at tile edges. */
+var LT = 256, ltCache = new Map(), lineZ = 0;
+function lineZoom() {
+  if (lineZ) return lineZ;
+  var lat = (D.bounds[1] + D.bounds[3]) / 2, m = 40075017 * Math.cos(lat * Math.PI / 180) / (D.dem.size || 512), z = D.dem.maxzoom;
+  while (z > D.dem.minzoom && m / Math.pow(2, z) < 1.5) z--;
+  return lineZ = z;
+}
+function rawDem(z, x, y) { return demSrc.manager.fetchAndParseTile(z, x, y, new AbortController()); }
+function lineTile(z, x, y) {
+  var k = z + '/' + x + '/' + y, hit = ltCache.get(k);
+  if (hit) { ltCache.delete(k); ltCache.set(k, hit); return hit; }
+  var p = z < lineZoom() ? rawDem(z, x, y).then(halfTile) : splineTile(z, x, y);
+  ltCache.set(k, p); p.catch(function () { ltCache.delete(k); });
+  while (ltCache.size > 90) ltCache.delete(ltCache.keys().next().value);
+  return p;
+}
+function halfTile(t) {
+  var n = t.width; if (n <= LT) return t;
+  var f = n / LT, o = new Float32Array(LT * LT), no = D.dem.lo - 5;
+  for (var r = 0; r < LT; r++) for (var c = 0; c < LT; c++) {
+    var s = 0, hole = 0; for (var j = 0; j < f; j++) for (var i = 0; i < f; i++) { var v = t.data[(r * f + j) * n + c * f + i]; if (v < no) hole = 1; s += v; }
+    o[r * LT + c] = hole ? t.data[r * f * n + c * f] : s / (f * f);
+  }
+  return { width: LT, height: LT, data: o };
+}
+function bspline(t) { var u = 1 - t; return [u * u * u / 6, (3 * t * t * t - 6 * t * t + 4) / 6, (3 * u * u * u - 6 * u * u + 4) / 6, t * t * t / 6]; }
+function splineTile(z, x, y) {
+  var zb = lineZoom(), k = Math.pow(2, z - zb), px = Math.floor(x / k), py = Math.floor(y / k), n = D.dem.size || 512, w = n / k, step = w / LT, ox = (x - px * k) * w, oy = (y - py * k) * w;
+  var c0 = Math.floor(ox + step / 2 - 0.5) - 1, c1 = Math.floor(ox + w - step / 2 - 0.5) + 2, r0 = Math.floor(oy + step / 2 - 0.5) - 1, r1 = Math.floor(oy + w - step / 2 - 0.5) + 2;
+  var W = c1 - c0 + 1, H = r1 - r0 + 1, g = new Float32Array(W * H).fill(NaN), no = D.dem.lo - 5, want = [];
+  for (var dy = r0 < 0 ? -1 : 0; dy <= (r1 >= n ? 1 : 0); dy++) for (var dx = c0 < 0 ? -1 : 0; dx <= (c1 >= n ? 1 : 0); dx++) (function (dx, dy) {
+    want.push(rawDem(zb, px + dx, py + dy).then(function (t) {
+      if (t.width !== n) return;   // no ground there
+      var a = Math.max(c0, dx * n), b = Math.min(c1, dx * n + n - 1);
+      for (var r = Math.max(r0, dy * n), e = Math.min(r1, dy * n + n - 1); r <= e; r++) for (var c = a; c <= b; c++) { var v = t.data[(r - dy * n) * n + c - dx * n]; if (v >= no) g[(r - r0) * W + c - c0] = v; }
+    }, function (e) { if (!dx && !dy) throw e; }));
+  })(dx, dy);
+  return Promise.all(want).then(function () {
+    var o = new Float32Array(LT * LT), cx = new Int32Array(LT), cw = [];
+    for (var c = 0; c < LT; c++) { var f = ox + (c + 0.5) * step - 0.5, i = Math.floor(f); cx[c] = i - 1 - c0; cw.push(bspline(f - i)); }
+    for (var r = 0; r < LT; r++) {
+      var fy = oy + (r + 0.5) * step - 0.5, iy = Math.floor(fy), rw = bspline(fy - iy), ry = iy - 1 - r0;
+      for (c = 0; c < LT; c++) {
+        var s = 0, m = 0, q = cw[c];
+        for (var j = 0; j < 4; j++) for (i = 0; i < 4; i++) { var v = g[(ry + j) * W + cx[c] + i]; if (v === v) { var a = rw[j] * q[i]; s += a * v; m += a; } }
+        o[r * LT + c] = m < 0.5 ? D.dem.nodata : s / m;
+      }
+    }
+    return { width: LT, height: LT, data: o };
+  });
+}
 function makeNoTile() {
   var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d'), v = Math.round((D.dem.nodata + 10000) * 10);
   g.fillStyle = 'rgb(' + (v >> 16) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ')'; g.fillRect(0, 0, 64, 64);
@@ -208,6 +261,9 @@ function build() {
     demSrc = new mlcontour.DemSource({ url: 'tsdem://{z}/{x}/{y}', encoding: 'mapbox', maxzoom: D.dem.maxzoom, minzoom: D.dem.minzoom, worker: false, cacheSize: 150, timeoutMs: 120000 });
     demSrc.manager.getTile = function (url) { var m = /(\d+)\/(\d+)\/(\d+)$/.exec(url); return demTile(+m[1], +m[2], +m[3]).then(function (buf) { return { data: new Blob([buf], { type: 'image/png' }) }; }); };
     demSrc.setupMaplibre(maplibregl);
+    ctSrc = new mlcontour.DemSource({ id: 'lines', url: 'lines://{z}/{x}/{y}', encoding: 'mapbox', maxzoom: 18, minzoom: D.dem.minzoom, worker: false, cacheSize: 40, timeoutMs: 120000 });
+    ctSrc.manager.fetchAndParseTile = lineTile;
+    ctSrc.setupMaplibre(maplibregl);
     maplibregl.addProtocol('tsx', function (p, ac) { var m = /^tsx:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/.exec(p.url); return baseTile(m[1], +m[2], +m[3], +m[4], ac.signal).then(function (d) { return { data: d }; }); });
     makeMap();
   });
@@ -219,17 +275,17 @@ function baseSource(b) {
 /* Contours by zoom. Every line belongs to one class and a class comes in at its own map zoom, while a tile always holds one step more
    than its zoom shows. A tile still standing in for its finer neighbour then draws the same lines as that neighbour, so they join up.
    [class, comes in at zoom, goes at zoom, test, index line from zoom] */
-var EL = ['round', ['*', ['get', 'ele'], 10]];
-function every(n) { return ['==', ['%', EL, n * 10], 0]; }
+var EL = ['round', ['*', ['get', 'ele'], 100]];
+function every(n) { return ['==', ['%', EL, n * 100], 0]; }
 function CLASSES() {
-  var c = D.metric ? [50, 10, 2, 1, 0.5] : [100, 50, 10, 5, 2];
-  return [['a', 0, 24, every(c[0]), 0], ['b', 12, 24, ['all', every(c[1]), ['!', every(c[0])]], 15], ['c', 15, 24, ['all', every(c[2]), ['!', every(c[1])]], 18], ['d', 16, 18, ['all', every(c[3]), ['!', every(c[2])]], 99], ['e', 18, 24, ['!', every(c[2])], 99]];
+  var c = D.metric ? [50, 10, 2, 1, 0.5, 0.25] : [100, 50, 10, 5, 2, 1];
+  return [['a', 0, 24, every(c[0]), 0], ['b', 12, 24, ['all', every(c[1]), ['!', every(c[0])]], 15], ['c', 15, 24, ['all', every(c[2]), ['!', every(c[1])]], 18], ['d', 16, 18, ['all', every(c[3]), ['!', every(c[2])]], 99], ['e', 18, 24, ['!', every(c[2])], 99], ['f', 19, 24, ['all', ['!', every(c[3])], ['!', every(c[4])]], 99]];
 }
 function contourLayers(F) {
   var out = [], ink = '#3b2f25', unit = D.metric ? ' m' : ' ft';
   CLASSES().forEach(function (k) {
-    out.push({ id: 'ct-' + k[0], type: 'line', source: k[0] === 'e' ? 'contours2' : 'contours', 'source-layer': 'contours', minzoom: k[1], maxzoom: k[2], filter: k[3],
-      paint: { 'line-color': ink, 'line-opacity': k[4] === 0 ? 0.8 : ['step', ['zoom'], 0.42, k[4], 0.8], 'line-width': k[4] === 0 ? ['interpolate', ['linear'], ['zoom'], 11, 0.7, 14, 1.2, 18, 1.7] : ['step', ['zoom'], 0.65, k[4], 1.2] } });
+    out.push({ id: 'ct-' + k[0], type: 'line', source: k[0] === 'f' ? 'contours3' : k[0] === 'e' ? 'contours2' : 'contours', 'source-layer': 'contours', minzoom: k[1], maxzoom: k[2], filter: k[3],
+      paint: { 'line-color': ink, 'line-opacity': k[4] === 0 ? 0.8 : k[0] === 'f' ? 0.32 : ['step', ['zoom'], 0.42, k[4], 0.8], 'line-width': k[4] === 0 ? ['interpolate', ['linear'], ['zoom'], 11, 0.7, 14, 1.2, 18, 1.7] : ['step', ['zoom'], 0.65, k[4], 1.2] } });
   });
   CLASSES().slice(0, 3).forEach(function (k, i) {
     out.push({ id: 'ctt-' + k[0], type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: [12.5, 14.5, 18][i], filter: k[3], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['to-string', ['round', ['get', 'ele']]], unit], 'text-font': F, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 8.5, 16, 11, 19, 13], 'symbol-spacing': 320 }, paint: { 'text-color': ink, 'text-halo-color': 'rgba(255,253,248,.85)', 'text-halo-width': 1.4 } });
@@ -254,8 +310,9 @@ function makeMap() {
     sources: {
       shadeR: BAKED ? { type: 'raster', tiles: ['tss://{z}/{x}/{y}'], bounds: bnd, tileSize: (window.devicePixelRatio || 1) > 1.4 ? 256 : 512, minzoom: M.tiles.shade.minzoom, maxzoom: M.tiles.shade.maxzoom } : undefined,
       dem: { type: 'raster-dem', bounds: bnd, tiles: [demSrc.sharedDemProtocolUrl], tileSize: 512, encoding: 'mapbox', minzoom: D.dem.minzoom, maxzoom: D.dem.maxzoom },
-      contours: { type: 'vector', bounds: bnd, maxzoom: 16, tiles: [demSrc.contourProtocolUrl({ multiplier: mult, overzoom: 1, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', thresholds: D.metric ? { 8: [10], 14: [2], 15: [1] } : { 8: [50], 14: [10], 15: [5] } })] },
-      contours2: { type: 'vector', bounds: bnd, minzoom: 17, maxzoom: 17, tiles: [demSrc.contourProtocolUrl({ multiplier: mult, overzoom: 1, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', thresholds: { 8: [D.metric ? 0.5 : 2] } })] },
+      contours: { type: 'vector', bounds: bnd, maxzoom: 16, tiles: [ctSrc.contourProtocolUrl({ multiplier: mult, overzoom: 0, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', thresholds: D.metric ? { 8: [10], 14: [2], 15: [1] } : { 8: [50], 14: [10], 15: [5] } })] },
+      contours2: { type: 'vector', bounds: bnd, minzoom: 17, maxzoom: 17, tiles: [ctSrc.contourProtocolUrl({ multiplier: mult, overzoom: 0, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', thresholds: { 8: [D.metric ? 0.5 : 2] } })] },
+      contours3: { type: 'vector', bounds: bnd, minzoom: 18, maxzoom: 18, tiles: [ctSrc.contourProtocolUrl({ multiplier: mult, overzoom: 0, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours', thresholds: { 8: [D.metric ? 0.25 : 1] } })] },
       mask: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-179, -84], [179, -84], [179, 84], [-179, 84], [-179, -84]], D.frame.geometry.coordinates] } } },
       sel: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       shots: { type: 'geojson', data: D.shots }, stations: { type: 'geojson', data: D.stations }, leads: { type: 'geojson', data: D.leads },
@@ -331,7 +388,7 @@ function defineLayers() {
     { id: 'sinks', name: 'Sinkholes (' + D.sinks.features.length + ')', ids: ['sinks', 'sinks-t'], sw: '#0a9a9a', on: sh('sinks', false), op: ['sinks:circle-opacity'] },
     { id: 'hollows', name: 'Closed hollows', ids: ['hollows', 'hollows-l'], sw: '#5a9be0', on: sh('sinks', false), op: ['hollows:fill-opacity*0.4', 'hollows-l:line-opacity'] },
     { id: 'parcels', name: 'Property lines', ids: ['parcels', 'parcels-l', 'parcels-h', 'parcels-s', 'parcels-t'], sw: '#ffd400', on: true, skip: !D.parcels, op: ['parcels-l:line-opacity'] },
-    { id: 'contours', name: 'Contours', ids: ['ct-a', 'ct-b', 'ct-c', 'ct-d', 'ct-e', 'ctt-a', 'ctt-b', 'ctt-c'], sw: '#3b2f25', on: sh('contours', true) },
+    { id: 'contours', name: 'Contours', ids: ['ct-a', 'ct-b', 'ct-c', 'ct-d', 'ct-e', 'ct-f', 'ctt-a', 'ctt-b', 'ctt-c'], sw: '#3b2f25', on: sh('contours', true) },
     { id: 'shade', name: 'Hillshade', ids: ['shade'], sw: '#8a8680', on: sh('shade', true), op: [BAKED ? 'shade:raster-opacity' : 'shade:hillshade-exaggeration*0.72'], dflt: BAKED ? 0.8 : 1 },
     { id: 'heat', name: 'Elevation heat map', ids: ['heat'], sw: 'linear-gradient(0deg,#9B4FC0,#7995D4,#A6C561,#F8E07E,#E2836F,#FCFCFC)', on: sh('heat', true), op: ['heat:color-relief-opacity'], dflt: 0.8 }
   ].filter(function (l) { return !l.skip; });
