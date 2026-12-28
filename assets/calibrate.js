@@ -8,7 +8,7 @@
   var SCR_STAGE = 4, SCR_HOLD = 10, SCR_SAVE = 34, SCR_HINT = 37;
   var C = { paper: '#F4F5F3', ink: '#1C2226', ink2: '#59636B', orange: '#FF671F', red: '#E3261B', blue: '#2F6CAA', blueD: '#234F7C',
     level: '#B9C3CF', tint: '#E6EBF1', tan: '#E1DCD2', tanD: '#CDC6B8', rock: '#C3C9CF', rockT: '#DDE1E5', rockD: '#A3ABB3', skin: '#D9A47C', ok: '#1E7B3A' };
-  var D2R = Math.PI / 180;
+  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4';
 
   /* ---- small 3-D maths: x ahead (laser), y left, z up ---- */
   function qAxis(x, y, z, deg) { var h = deg * D2R / 2, s = Math.sin(h); return [Math.cos(h), x * s, y * s, z * s]; }
@@ -217,7 +217,7 @@
 
   /* beats: one thing at a time */
   var BEATS = [
-    { ch: 0, kind: 'metal', dur: 5, title: 'Get away from metal', sub: 'Go outside. Unplug USB. Leave phone, keys and lamp behind.', scr: null },
+    { ch: 0, kind: 'metal', dur: 5, title: 'Get away from metal', sub: 'Go outside. Unplug USB. Put phone, keys and lamp down a few steps away.', scr: null },
     { ch: 0, kind: 'menu', dur: 7.5, title: 'Start it on the unit', sub: 'Menu > Calibrate > Normal > All sensors' }
   ];
   STEPS.forEach(function (s, si) {
@@ -339,7 +339,7 @@
     none: [-0.95, 1.55, -0.12, 2.05], slope: [-0.75, 1.75, -0.12, 2.02], flat: [-0.75, 1.75, -0.12, 2.02], A: [-0.6, 4.05, -0.2, 2.15], B: [-0.6, 4.05, -0.2, 2.15], C: [-0.7, 3.5, -0.2, 4.45], D: [-0.7, 3.5, -1.35, 2.05]
   };
   function drawScene(c, w, h, st) {
-    var b = st.b, key = st.si === undefined ? 'none' : STEPS[st.si].key, f = FRAME[key], F = Math.max(13, Math.min(20, w * 0.028));
+    var b = st.b, key = st.si === undefined ? 'none' : STEPS[st.si].key, f = FRAME[key], F = Math.max(13, Math.min(30, w * 0.028, h * 0.05));
     var s = Math.min(w / (f[1] - f[0]), h / (f[3] - f[2])) * 0.97, hd = 0, az = -8;
     if (key === 'B') { hd = -90; az = -98; if (b.kind === 'find') { var k = ease((st.t - 0.2) / 1.2); hd = -90 * k; az = -8 - 90 * k; } }
     var bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#DCE5ED'); bg.addColorStop(1, C.paper); c.fillStyle = bg; c.fillRect(0, 0, w, h);
@@ -350,8 +350,8 @@
     var U = null, dir = qRot(yaw(hd), qRot(pitch(st.si > 1 ? STEPS[st.si].pitch : 0), [1, 0, 0])), LEN = key === 'C' || key === 'D' ? 3.0 : 3.1, tgt = null;
     if (st.si > 1) tgt = add(qRot(yaw(hd), heldAt(STEPS[st.si].pitch)), dir, LEN);
 
-    if (key === 'D') { ground(V, -12, 12, -5, 7, -1.0, C.tanD); prism(V, [[-9, -1.0], [0.62, -1.0], [0.5, 0], [-9, 0]], -2.2, 4, C.rock, C.tan); }
-    else ground(V, -12, 12, -5, 5.5, 0);
+    if (key === 'D') { ground(V, -14, 14, -16, 7, -1.0, C.tanD); prism(V, [[-9, -1.0], [0.62, -1.0], [0.5, 0], [-9, 0]], -2.2, 4, C.rock, C.tan); }
+    else ground(V, -14, 14, -16, 5.5, 0);
     if (key === 'A' || key === 'B' || key === 'C') {
       var AX = 0.5 + 3.1;
       if (key === 'C') prism(V, [[3.05, 0], [3.7, 0], [3.7, 5.2], [2.52, 5.2], [2.52, 3.1], [2.8, 2.75], [2.95, 1.6]], -0.9, 1.6, C.rock, C.rockT);
@@ -397,7 +397,7 @@
   /* the unit close up, square from the caver's right side: level looks level, and a steep aim shows its real angle */
   function drawClose(c, w, h, st, still) {
     c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
-    var key = st.si === undefined ? 'none' : STEPS[st.si].key, k = 0.01, F = Math.max(12, Math.min(18, w * 0.055)), hold = st.b.kind === 'hold';
+    var key = st.si === undefined ? 'none' : STEPS[st.si].key, k = 0.01, F = Math.max(12, Math.min(28, Math.min(w, h * 1.16) * 0.055)), hold = st.b.kind === 'hold';
     var table = st.si < 2 && hold, held = st.si > 1, up0 = key === 'C', dn = key === 'D', sl = key === 'slope';
     var s = Math.min(w, h * 1.16) / (table ? 2.3 : held ? 2.5 : 1.55), mid = table ? [0, 0, sl ? 0.1 : 0.5] : held ? [up0 || dn ? 0.45 : 0.58, 0, up0 ? 0.4 : dn ? -0.3 : -0.12] : [0, 0, 0];
     var V = new View(c, table ? (sl ? -10 : -5) : held ? 0 : -14, held ? 20 : table ? 26 : 48, s, mid, w * 0.5, h * 0.5), pos = [0, 0, 0];
@@ -447,30 +447,50 @@
       c.fillStyle = C.tint; c.strokeStyle = C.level; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill(); c.stroke();
       unit(B, add([0, 0, 0], ru, -0.09), rq, 0.0078, {});
       var S0 = s, a0 = add([0, 0, 0], ru, 0.1), a1 = add([0, 0, 0], ru, 0.56); s = S0 * 1.25; var o = V; V = B; arrowTo(a0, a1, C.blue); V = o; s = S0;
-      if (!still) { c.font = '600 ' + Math.max(11, F * 0.8) + 'px "Barlow",sans-serif'; c.fillStyle = C.ink2; c.textAlign = 'center'; c.fillText('from behind', cx, cy - R - F * 0.55); }
+      if (!still && R > 27) { c.font = '600 ' + Math.max(11, F * 0.8) + 'px "Barlow",sans-serif'; c.fillStyle = C.ink2; c.textAlign = 'center'; c.fillText('from behind', Math.max(cx, c.measureText('from behind').width / 2 + 2), cy - R - F * 0.55); }
     }
     if (!still && (st.press || st.menu) && U.selSeen) { var e1 = V.p(st.menu && U.menu ? U.menu : U.sel); c.strokeStyle = C.orange; c.lineWidth = 3; c.beginPath(); c.arc(e1[0], e1[1], s * 0.13 + 3 * Math.sin(st.t * 14), 0, 7); c.stroke(); }
   }
 
   /* ---- the player ---- */
   function el(t, cls, html) { var e = document.createElement(t); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
-  function fit(cv, ratio) {
-    var w = cv.clientWidth, h = Math.round(w * ratio), d = Math.min(3, window.devicePixelRatio || 1); if (!w) return null;
+  function fit(cv, ratio) {                                      // ratio: height for a still's width; without it the canvas fills its cell
+    var w = cv.clientWidth, h = ratio ? Math.round(w * ratio) : cv.clientHeight, d = Math.min(3, window.devicePixelRatio || 1); if (!w || !h) return null;
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return { c: c, w: w, h: h };
   }
+  function cueOf(st, t) {                                        // what to do right now: the words and their colour
+    var b = st.b;
+    if (b.kind === 'hold') {
+      if (st.taken) return ['Beep! Got it', 'ok'];
+      if (st.turning) return ['Now lay it on its face', 'press'];
+      if (st.count >= 0) return ['Keep still… ' + (3 - Math.min(2, Math.floor(st.count * 3))), 'still'];
+      return t >= T_MOVE || STEPS[b.step].holds[b.hold].first ? ['Press 1 (SEL), let go', 'press'] : ['Get in position', ''];
+    }
+    if (b.kind === 'metal') return ['It takes about 6 minutes', ''];
+    if (b.kind === 'menu') return ['2 (MENU) down, 1 (SEL) picks', st.press ? 'press' : ''];
+    if (b.kind === 'find') return ['Then press 1 (SEL) to start', t > b.dur * 0.6 ? 'press' : ''];
+    if (b.kind === 'save') return [t < 2.4 ? 'Press 2 (MENU) for Yes' : 'Now press 1 (SEL)', 'press'];
+    return ['Saved', 'ok'];
+  }
+  function count(b) { return b.kind === 'hold' ? 'Step ' + (b.step + 1) + ' · Hold ' + (b.hold + 1) + ' of 4' : b.kind === 'find' ? 'Step ' + (b.step + 1) + ' of 6' : b.ch ? 'Last bit' : 'Get ready'; }
+  var ICON = { full: 'M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5', close: 'M4 4l12 12M16 4L4 16', save: 'M10 3v10M5.5 9L10 13.5 14.5 9M3 17h14' };
+  function icon(k) { return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>'; }
+  function cell(cv) { var d = el('div', 'cb-cell'); d.append(cv); return d; }
   function mount(root) {
     root.classList.add('calib');
-    var chips = el('div', 'cb-chips'), title = el('div', 'cb-title'), n = el('p', 'cb-n'), big = el('p', 'cb-big'), sub = el('p', 'cb-sub');
-    title.append(n, big, sub);
-    var stage = el('div', 'cb-stage'), scene = el('canvas'), cue = el('div', 'cb-cue'); scene.setAttribute('role', 'img'); stage.append(scene, cue);
+    var chips = el('div', 'cb-chips'), title = el('div', 'cb-title'), top = el('div', 'cb-top'), tools = el('div', 'cb-tools'), n = el('p', 'cb-n'), big = el('p', 'cb-big'), sub = el('p', 'cb-sub');
+    var full = el('button', 'cb-tool'), save = el('a', 'cb-tool', icon('save') + '<span>Download</span>'); full.type = 'button';
+    save.href = VIDEO; save.setAttribute('download', 'Calibrate your TD-2.mp4'); save.title = 'A video of every step. It plays with no signal.'; save.setAttribute('aria-label', 'Download the video, to watch with no signal');
+    tools.append(save, full); top.append(n, tools); title.append(top, big, sub);
+    var stage = el('div', 'cb-stage'), scene = el('canvas'), cue = el('div', 'cb-cue'); scene.setAttribute('role', 'img'); stage.append(cell(scene), cue);
     var pair = el('div', 'cb-pair'), f1 = el('figure'), f2 = el('figure'), close = el('canvas'), scr = el('canvas', 'cb-scr');
     close.setAttribute('role', 'img'); scr.setAttribute('role', 'img');
-    f1.append(close, el('figcaption', '', 'From your right side')); f2.append(scr, el('figcaption', '', 'The unit\'s screen')); pair.append(f1, f2);
+    f1.append(cell(close), el('figcaption', '', 'From your right side')); f2.append(cell(scr), el('figcaption', '', 'The unit\'s screen')); pair.append(f1, f2);
     var bar = el('div', 'cb-bar'), back = el('button', 'cb-btn', 'Back'), play = el('button', 'cb-btn cb-play', 'Pause'), next = el('button', 'cb-btn cb-next', 'Next');
     [back, play, next].forEach(function (b) { b.type = 'button'; }); bar.append(back, play, next);
     var dots = el('div', 'cb-dots'); dots.setAttribute('aria-hidden', 'true');
-    root.append(chips, title, stage, pair, bar, dots);
+    bar.append(dots); root.append(chips, title, stage, pair, bar);
     CHAPTERS.forEach(function (nm, i) {
       var b = el('button', 'cb-chip', nm); b.type = 'button'; b.onclick = function () { go(BEATS.findIndex(function (x) { return x.ch === i; }), playing); }; chips.append(b);
     });
@@ -478,7 +498,7 @@
     var bi = 0, t = 0, playing = !still, vis = false, last = 0, raf = 0, shown = -1;
     function words() {
       var b = BEATS[bi];
-      n.textContent = b.kind === 'hold' ? 'Step ' + (b.step + 1) + ' of 6 · Hold ' + (b.hold + 1) + ' of 4' : b.kind === 'find' ? 'Step ' + (b.step + 1) + ' of 6' : b.ch ? 'Last bit' : 'Get ready';
+      n.textContent = count(b);
       big.textContent = b.title; sub.textContent = b.sub; title.setAttribute('aria-live', playing ? 'off' : 'polite');
       scene.setAttribute('aria-label', 'Caver with a TD-2. ' + b.title + '. ' + b.sub); close.setAttribute('aria-label', 'The TD-2 close up: ' + b.title); scr.setAttribute('aria-label', 'The TD-2 screen at this step');
       [].forEach.call(chips.children, function (e, i) { e.classList.toggle('on', i === b.ch); e.classList.toggle('past', i < b.ch); if (i === b.ch) { e.setAttribute('aria-current', 'step'); if (chips.scrollWidth > chips.clientWidth) chips.scrollLeft = e.offsetLeft - chips.clientWidth / 2 + e.offsetWidth / 2; } else e.removeAttribute('aria-current'); });
@@ -487,17 +507,46 @@
     }
     function draw() {
       if (shown !== bi) words();
-      var b = BEATS[bi], st = stateAt(bi, t), a = fit(scene, scene.clientWidth < 560 ? 0.78 : 0.56), q = fit(close, 0.86), r = fit(scr, 0.75), s = '', cl = '';
+      var st = stateAt(bi, t), a = fit(scene), q = fit(close), r = fit(scr), w = cueOf(st, t), s = w[0], cl = w[1];
       if (a) drawScene(a.c, a.w, a.h, st); if (q) drawClose(q.c, q.w, q.h, st);
       if (r) { r.c.save(); r.c.scale(r.w / 320, r.h / 240); drawScreen(r.c, st); r.c.restore(); }
-      if (b.kind === 'hold') { if (st.taken) { s = 'Beep! Got it'; cl = 'ok'; } else if (st.turning) { s = 'Now lay it on its face'; cl = 'press'; } else if (st.count >= 0) { s = 'Keep still… ' + (3 - Math.min(2, Math.floor(st.count * 3))); cl = 'still'; } else if (t >= T_MOVE || st.b.step === 1 && st.b.hold === 2) { s = 'Press 1 (SEL), let go'; cl = 'press'; } else s = 'Get in position'; }
-      if (b.kind === 'metal') s = 'It takes about 6 minutes';
-      if (b.kind === 'menu') { s = '2 (MENU) down, 1 (SEL) picks'; cl = st.press ? 'press' : ''; }
-      if (b.kind === 'find') { s = 'Then press 1 (SEL) to start'; cl = t > b.dur * 0.6 ? 'press' : ''; }
-      if (b.kind === 'save') { s = t < 2.4 ? 'Press 2 (MENU) for Yes' : 'Now press 1 (SEL)'; cl = 'press'; }
-      if (b.kind === 'done') { s = 'Saved'; cl = 'ok'; }
       if (cue.textContent !== s) cue.textContent = s; cue.className = 'cb-cue ' + cl;
     }
+    /* the room there is decides the arrangement: side by side when wide, one column when tall; the type grows and shrinks with it */
+    function lay() {
+      var w = root.clientWidth, h = root.clientHeight; if (!w || !h) return;
+      var wide = w > 600 && w / h > 1.05, u = wide ? Math.min(w / 1050, h / 640) : Math.min(w / 390, h / 660);
+      root.classList.toggle('wide', wide); root.classList.toggle('slim', w < 300); root.classList.toggle('low', h < 480);
+      root.style.setProperty('--u', (16 * Math.max(wide ? 0.75 : 0.86, Math.min(1.9, u))).toFixed(2) + 'px');
+      pair.classList.toggle('stack', pair.clientHeight > pair.clientWidth * 0.85);
+      var c = scr.parentNode, k = Math.min(c.clientWidth / 4, c.clientHeight / 3); scr.style.width = Math.floor(k * 4) + 'px'; scr.style.height = Math.floor(k * 3) + 'px';
+      draw();
+    }
+    /* full screen: the browser's own where it has one, else (iPhone) the player covers the page. The phone is kept awake meanwhile. */
+    var DOC = document, wake = null, covering = false;
+    function isFull() { return covering || (DOC.fullscreenElement || DOC.webkitFullscreenElement) === root; }
+    function stay() { if (navigator.wakeLock && isFull() && DOC.visibilityState === 'visible') navigator.wakeLock.request('screen').then(function (k) { if (isFull()) wake = k; else k.release(); }).catch(function () {}); }
+    function cover(on) { covering = on; root.classList.toggle('cb-cover', on); DOC.documentElement.classList.toggle('cb-lock', on); changed(); }
+    function changed() {
+      var on = isFull(); root.classList.toggle('cb-full', on); full.innerHTML = icon(on ? 'close' : 'full') + '<span>' + (on ? 'Close' : 'Full screen') + '</span>'; full.setAttribute('aria-label', on ? 'Close full screen' : 'Full screen');
+      if (on) stay(); else if (wake) { wake.release(); wake = null; } lay();
+    }
+    full.onclick = function () {
+      if (covering) return cover(false);
+      if (isFull()) return (DOC.exitFullscreen || DOC.webkitExitFullscreen).call(DOC);
+      var f = root.requestFullscreen || root.webkitRequestFullscreen; if (!f) return cover(true);
+      try { var p = f.call(root); if (p && p.catch) p.catch(function () { cover(true); }); } catch (e) { cover(true); }
+    };
+    DOC.addEventListener('fullscreenchange', changed); DOC.addEventListener('webkitfullscreenchange', changed); DOC.addEventListener('visibilitychange', stay);
+    DOC.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && covering) cover(false);
+      if (!isFull() || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') next.click(); else if (e.key === 'ArrowLeft') back.click();
+    });
+    function snug() {                                            // using it brings the whole player into the window
+      if (isFull()) return; var b = root.getBoundingClientRect(); if (b.top < 56 || b.bottom > window.innerHeight) root.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    }
+    bar.addEventListener('click', snug); chips.addEventListener('click', snug);
     function go(i, p) { bi = Math.max(0, Math.min(BEATS.length - 1, i)); t = still ? restT() : 0; playing = p; shown = -1; draw(); kick(); }
     function restT() { var b = BEATS[bi]; return b.kind === 'hold' ? (STEPS[b.step].holds[b.hold].first ? 2.6 : T_MOVE + 0.05) : b.dur - 0.05; }
     function frame(now) {
@@ -514,9 +563,9 @@
     play.onclick = function () { if (playing) { playing = false; words(); paused(); } else { if (bi === BEATS.length - 1) { bi = 0; t = 0; } playing = true; words(); draw(); kick(); } };
     function paused() { if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis && playing) kick(); }, { threshold: 0.15 }).observe(stage); else vis = true;
-    if ('ResizeObserver' in window) new ResizeObserver(function () { draw(); }).observe(root); else window.addEventListener('resize', draw);
-    waiting.push(draw); if (still) t = restT(); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    root.calib = { unit: unit, View: View, screen: drawScreen, go: go, seek: function (i, x) { bi = i; t = x; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, beats: BEATS };
+    if ('ResizeObserver' in window) new ResizeObserver(lay).observe(root); else window.addEventListener('resize', lay);
+    waiting.push(draw); if (still) t = restT(); changed(); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    root.calib = { unit: unit, View: View, screen: drawScreen, scene: drawScene, close: drawClose, state: stateAt, cue: cueOf, count: count, chapters: CHAPTERS, go: go, seek: function (i, x) { bi = i; t = x; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, beats: BEATS };
   }
   function pose(cv) {                                            // a still for the cheat sheet
     var n = +cv.getAttribute('data-calpose') - 1, bi = BEATS.findIndex(function (b) { return b.kind === 'hold' && b.step * 4 + b.hold === n; });
