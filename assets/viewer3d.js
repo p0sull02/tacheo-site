@@ -3,7 +3,7 @@
    The models are simplified outside shells for looking at, not the design files.
    Copyright (C) 2026 Phillip M. Sullivan. */
 (function () {
-  var V = '3ec482f1';           // change when any file in assets/3d/ or viewer3d-engine.js changes
+  var V = '4e4453a3';           // change when any file in assets/3d/ or viewer3d-engine.js changes
   var ACCENTS = [['Orange', '#f0540f'], ['Blue', '#185cd6'], ['Green', '#289e3e'], ['Red', '#c8161c'],
     ['Yellow', '#f5c40a'], ['Pink', '#ec4896'], ['Black', '#18181a'], ['Purple', '#702cbe']];
   // f: model file, t: title, az/el: starting side and height in degrees, d: distance, at: point to look at, colours: show the accent swatches, looks: [button, model file] choices
@@ -25,7 +25,13 @@
     'mini-descender': { t: 'Mini self-locking descender', az: 118, el: 45, d: 2.05 },
     'mini-chest-ascender': { t: 'Mini chest ascender', az: 118, el: 45, d: 2.05 },
     'mini-hand-ascender': { t: 'Mini hand ascender', az: 118, el: 45, d: 2.05 },
-    'mini-pulley': { t: 'Mini progress-capture pulley', az: 118, el: 45, d: 2.05 }
+    'mini-pulley': { t: 'Mini progress-capture pulley', az: 118, el: 45, d: 2.05 },
+    'mini-helmet': { t: 'Mini caving helmet with lamp', az: 118, el: 45, d: 2.05 },
+    'mini-carbide-lamp': { t: 'Mini carbide lamp', az: 118, el: 45, d: 2.05 },
+    'mini-caving-pack': { t: 'Mini caving pack', az: 118, el: 45, d: 2.05 },
+    'mini-right-angle-headlamp': { t: 'Mini right-angle headlamp', az: 118, el: 45, d: 2.05 },
+    'mini-twin-beam-headlamp': { t: 'Mini twin-beam headlamp', az: 118, el: 45, d: 2.05 },
+    'mini-rappelling-caver': { t: 'Mini rappelling caver', az: 118, el: 45, d: 2.05 }
   };
   var me = document.currentScript, base = new URL('.', me.src).href;
   var pics = [].filter.call(document.querySelectorAll('img[data-3d]'), function (i) { return M[i.getAttribute('data-3d')]; });
