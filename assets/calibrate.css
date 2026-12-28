@@ -74,5 +74,6 @@
 .cs-err dt{font-weight:700;font-size:1.125rem}
 .cs-err dd{margin:4px 0 0;color:var(--ink2)}
 .cs-fw{margin:32px 0 0;color:var(--ink2);font-size:.9375rem}
+.cs-ext{flex-direction:column;font-weight:400;max-width:68ch}
 @media (max-width:560px){.cs-poses{grid-template-columns:1fr 1fr;gap:16px 12px}.cs-same{flex-direction:column}}
 #help .faq{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
