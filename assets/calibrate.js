@@ -8,7 +8,7 @@
   var SCR_STAGE = 4, SCR_HOLD = 10, SCR_SAVE = 34, SCR_HINT = 37;
   var C = { paper: '#F4F5F3', ink: '#1C2226', ink2: '#59636B', orange: '#FF671F', red: '#E3261B', blue: '#2F6CAA', blueD: '#234F7C',
     level: '#B9C3CF', tint: '#E6EBF1', tan: '#E1DCD2', tanD: '#CDC6B8', rock: '#C3C9CF', rockT: '#DDE1E5', rockD: '#A3ABB3', skin: '#D9A47C', ok: '#1E7B3A' };
-  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4?v=f89db026';
+  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4?v=aadef8df';
 
   /* ---- small 3-D maths: x ahead (laser), y left, z up ---- */
   function qAxis(x, y, z, deg) { var h = deg * D2R / 2, s = Math.sin(h); return [Math.cos(h), x * s, y * s, z * s]; }
@@ -226,6 +226,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
   var BEATS = [
     { ch: 0, kind: 'metal', dur: 5, title: 'Get away from metal', sub: 'Go outside. Unplug USB. Put phone, keys and lamp down a few steps away.', scr: null },
     { ch: 0, kind: 'station', dur: 6, title: 'Pick a station', sub: 'A solid rock or tree. Marks A to D are all shot from it. Never hold the unit in the air.', scr: null },
+    { ch: 0, kind: 'ext', dur: 6, title: 'Got the rod extender?', sub: 'Screw it on first. Run Calibrate > Factory > Laser distance. Do every mark from its tip.', scr: null },
     { ch: 0, kind: 'menu', dur: 7.5, title: 'Start it on the unit', sub: 'Menu > Calibrate > Normal > All sensors' }
   ];
   STEPS.forEach(function (s, si) {
@@ -255,7 +256,11 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
   var K = 0.0019;                                                // in the scene the unit is drawn nearly twice its size, to be seen
   var ROCKC = [0.86, 0, 0.92], TABLE = [0.80, 0, 0.92];
   var TIP = [-54.5, 0, 25.25 - ZC], STN = [0.30, 0, 1.30], SIDE = [-0.24, 0.34];   // the rear pointer on the unit; the station's point; the caver stands beside it
-  function onStation(q) { return add(STN, qRot(q, TIP), -K); }
+  var XTIP = [-88, 0, 25.25 - ZC];                              // the point of the Measuring Rod Extender, 40 mm behind the case
+  function onStation(q, x) { return add(STN, qRot(q, x ? XTIP : TIP), -K); }
+  function extender(V, tip, fwd, k) {                            // the orange screw-on point, from its tip to the back of the case
+    [[2, 17, 5.5], [15, 25, 8.8], [24, 35, 11.8], [34, 40, 8.8]].forEach(function (g) { V.line([add(tip, fwd, g[0] * k), add(tip, fwd, g[1] * k)], g[2] > 11 ? '#E0560F' : C.orange, g[2] * k); });
+  }
   function place(si, q) {
     var s = STEPS[si];
     if (s.key === 'slope') return add(ROCKC, SN, standOff(q, SN) * K);
@@ -266,7 +271,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
 
   function stateAt(bi, t) {
     var b = BEATS[bi], st = { b: b, t: t, scr: b.scr, count: -1, press: false, beam: false, q: REST_Q, pos: REST_P, hands: 1, si: b.step, taken: false };
-    if (b.kind === 'station') { st.q = yaw(0); st.pos = onStation(st.q); }
+    if (b.kind === 'station' || b.kind === 'ext') { st.ext = b.kind === 'ext'; st.q = yaw(0); st.pos = onStation(st.q, st.ext); }
     if (b.kind === 'menu') { var m = Math.min(3, Math.floor(t / (b.dur / 4))); st.scr = m; st.press = t / (b.dur / 4) - m > 0.72 && t < b.dur; }
     if (b.kind === 'save') { st.scr = SCR_SAVE + (t > 2.4 ? 1 : 0); st.press = t > 4.4; st.menu = t > 1.8 && t < 2.4; }
     if (b.kind === 'find') {
@@ -301,7 +306,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     var c = V.ctx, H = yaw(hd), up = 0, look = -18;
     if (st.b.kind === 'hold' || st.b.kind === 'find') { var s = STEPS[st.si]; if (s.pitch !== undefined) look = s.pitch * 0.62; else look = -34; }
     if (st.b.kind === 'done') { look = 4; }
-    var stn = st.si > 1 || st.b.kind === 'station', by = stn ? SIDE : [0, 0];
+    var stn = st.si > 1 || st.b.kind === 'station' || st.ext, by = stn ? SIDE : [0, 0];
     function L(p) { return qRot(H, [p[0] + by[0], p[1] + by[1], p[2]]); }
     function D(p) { return qRot(H, p); }
     var lean = stn ? 0.17 : st.si < 2 && st.b.kind === 'hold' ? 0.12 : 0.03, pel = [0, 0, 0.94], ch = [lean, 0, 1.42];
@@ -361,7 +366,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     for (var i = 0; i < 6; i++) { c.beginPath(); c.ellipse(w * 0.82, h * 0.1, w * (0.1 + i * 0.075), h * (0.09 + i * 0.085), -0.25, 0, 7); c.stroke(); }
     // the frame's middle, turned with the camera
     var mid = (f[0] + f[1]) / 2, ma = (az + 8) * D2R, V = new View(c, az, 11, s, [mid * Math.cos(ma), mid * Math.sin(ma), (f[2] + f[3]) / 2], w / 2, h / 2);
-    var U = null, dir = qRot(yaw(hd), qRot(pitch(st.si > 1 ? STEPS[st.si].pitch : 0), [1, 0, 0])), tgt = null, stn = st.si > 1 || b.kind === 'station', VL = new View(c, az - hd, 11, s, [mid, 0, (f[2] + f[3]) / 2], w / 2, h / 2);
+    var U = null, dir = qRot(yaw(hd), qRot(pitch(st.si > 1 ? STEPS[st.si].pitch : 0), [1, 0, 0])), tgt = null, stn = st.si > 1 || b.kind === 'station' || st.ext, VL = new View(c, az - hd, 11, s, [mid, 0, (f[2] + f[3]) / 2], w / 2, h / 2);
     if (st.si > 1) tgt = add(qRot(yaw(hd), onStation(STEPS[st.si].holds[0].q)), dir, 3.3);
 
     if (key === 'D') { ground(V, -14, 14, -16, 7, -1.0, C.tanD); prism(V, [[-9, -1.0], [0.82, -1.0], [0.70, 0], [-9, 0]], -2.2, 4, C.rock, C.tan); }
@@ -409,9 +414,10 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
       }
       U = unit(V, wp, wq, K, { slot: 'scene', press: st.press, menu: st.menu, sig: st.scr, screen: function (x) { drawScreen(x, st); } });
       if (stn) {
-        var bp = qRot(yaw(hd), STN), bq = V.p(bp), br = Math.max(3, 0.024 * s); c.fillStyle = BRASS; c.strokeStyle = C.ink; c.lineWidth = 1; c.beginPath(); c.arc(bq[0], bq[1], br, 0, 7); c.fill(); c.stroke();
+        if (st.ext) extender(V, STN, [1, 0, 0], K);
+        var bp = qRot(yaw(hd), STN), bq = V.p(bp), br = Math.max(3, 0.024 * s); c.fillStyle = st.ext ? C.orange : BRASS; c.strokeStyle = C.ink; c.lineWidth = 1; c.beginPath(); c.arc(bq[0], bq[1], br, 0, 7); c.fill(); c.stroke();
         c.strokeStyle = C.orange; c.lineWidth = Math.max(2, 0.013 * s); c.beginPath(); c.arc(bq[0], bq[1], br * (2.1 + 0.3 * Math.sin(st.t * 5)), 0, 7); c.stroke();
-        if (w > 330 && (b.kind === 'station' || key === 'A' && !b.hold)) text(V, bp, 'brass screw on the station', '#8A5300', F, F * 0.6, 0.16 * s + F * 1.1, 'left');
+        if (w > 330 && (b.kind === 'station' || st.ext || key === 'A' && !b.hold)) text(V, bp, st.ext ? 'extender tip on the station' : 'brass screw on the station', '#8A5300', F, F * 0.6, 0.16 * s + F * 1.1, 'left');
       }
       if (st.beam && tgt) V.line([U.laser, tgt], C.red, -Math.max(2, s * 0.014));
     });
@@ -422,7 +428,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
   function drawClose(c, w, h, st, still) {
     c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
     var key = st.si === undefined ? 'none' : STEPS[st.si].key, k = 0.01, F = Math.max(12, Math.min(28, Math.min(w, h * 1.16) * 0.055)), hold = st.b.kind === 'hold';
-    var brass = null, table = st.si < 2 && hold, held = st.si > 1 || st.b.kind === 'station', up0 = key === 'C', dn = key === 'D', sl = key === 'slope';
+    var brass = null, table = st.si < 2 && hold, held = st.si > 1 || st.b.kind === 'station' || st.ext, up0 = key === 'C', dn = key === 'D', sl = key === 'slope';
     var s = Math.min(w, h * 1.16) / (table ? 2.3 : held ? 2.7 : 1.55), mid = table ? [0, 0, sl ? 0.1 : 0.5] : held ? [up0 || dn ? 0.34 : 0.45, 0, up0 ? 0.36 : dn ? -0.26 : -0.12] : [0, 0, 0];
     var V = new View(c, table ? (sl ? -10 : -5) : held ? 0 : -14, held ? 20 : table ? 26 : 48, s, mid, w * 0.5, h * 0.5), pos = [0, 0, 0];
     var fwd = qRot(st.q, [1, 0, 0]), up = qRot(st.q, [0, 0, 1]);
@@ -449,7 +455,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     function laser() {
       if (table) {
         var dn1 = fwd[2] < -0.9, aft = fwd[1] > 0.7, f0 = dn1 ? [0.52, -0.2, 0.55] : from, t = dn1 ? [0.52, -0.2, 0.08] : add(from, fwd, fwd[2] > 0.9 ? 0.3 : aft ? 0.72 : 0.42);
-        if (arrowTo(f0, t, C.red)) { var P0 = V.p(f0), P1 = V.p(t), steep = Math.abs(P1[1] - P0[1]) > Math.abs(P1[0] - P0[0]); label('laser', P1[0] + (aft ? F * 2.7 : steep ? F * 1.9 : 0), P1[1] + (aft ? -F * 0.5 : steep ? 0 : P1[1] > P0[1] + 2 ? F : -F)); }
+        if (arrowTo(f0, t, C.red)) { var P0 = V.p(f0), P1 = V.p(t), steep = Math.abs(P1[1] - P0[1]) > Math.abs(P1[0] - P0[0]); label('laser', P1[0] + (aft ? F * 2.7 : fwd[1] < -0.7 ? -F * 2 : steep ? F * 1.9 : 0), P1[1] + (aft ? -F * 0.5 : steep ? 0 : P1[1] > P0[1] + 2 ? F : -F)); }
       }
       if (held && st.beam) {
         var m = add(from, fwd, far), p = V.p(m); V.line([from, m], C.red, -Math.max(2.5, s * 0.025));
@@ -462,14 +468,15 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
       var arc = [], pt = Math.asin(fwd[2]); for (var j = 0; j <= 12; j++) arc.push([Math.cos(pt * j / 12) * 0.86, 0, Math.sin(pt * j / 12) * 0.86]);
       V.line(arc, C.blue, -3); text(V, [Math.cos(pt / 2) * 0.93, 0, Math.sin(pt / 2) * 0.93], '45°+', C.blue, F * 1.1, 0, 0, 'left');
     }
-    if (held || st.b.kind === 'station') {                         // the point of the station under the rear pointer
-      var tp = [-fwd[0] * 0.545, 0, -fwd[2] * 0.545]; pos = add(tp, qRot(st.q, TIP), -k);
+    if (held) {                         // the point of the station under the rear pointer
+      var tp = [-fwd[0] * 0.545, 0, -fwd[2] * 0.545]; pos = add(tp, qRot(st.q, st.ext ? XTIP : TIP), -k);
       prism(V, [[tp[0] - 3, tp[2] - 0.34], [tp[0] - 0.30, tp[2] - 0.30], [tp[0], tp[2]], [tp[0] - 0.30, tp[2] + 0.30], [tp[0] - 3, tp[2] + 0.36]], -0.2, 0.2, C.rock, C.rockT);
       brass = function () {
         var g = V.p(tp), a = V.p(add(tp, fwd, 0.075)), z = still ? 0.05 : 0.10 + 0.02 * Math.sin(st.t * 5);
-        c.strokeStyle = C.ink; c.lineCap = 'round'; c.lineWidth = s * 0.075; c.beginPath(); c.moveTo(g[0], g[1]); c.lineTo(a[0], a[1]); c.stroke(); c.strokeStyle = BRASS; c.lineWidth = s * 0.05; c.stroke();
+        if (st.ext) extender(V, tp, fwd, k); else {
+        c.strokeStyle = C.ink; c.lineCap = 'round'; c.lineWidth = s * 0.075; c.beginPath(); c.moveTo(g[0], g[1]); c.lineTo(a[0], a[1]); c.stroke(); c.strokeStyle = BRASS; c.lineWidth = s * 0.05; c.stroke(); }
         c.strokeStyle = C.orange; c.lineWidth = Math.max(2, s * 0.022); c.beginPath(); c.arc(g[0], g[1], s * z, 0, 7); c.stroke();
-        if (!still && w > 150) label('brass screw', 0, dn ? V.p([0, -0.2, tp[2] - 0.40])[1] : V.p([0, 0.2, tp[2] + 0.36])[1] - F * 0.9, '#8A5300', 0);
+        if (!still && w > 150) label(st.ext ? 'rod extender' : 'brass screw', 0, dn ? V.p([0, -0.2, tp[2] - 0.40])[1] : V.p([0, 0.2, tp[2] + 0.36])[1] - F * 0.9, '#8A5300', 0);
       };
       if (!still && w > 190) { var sy = dn ? V.p([0, 0.2, tp[2] + 0.36])[1] - F * 0.9 : V.p([0, -0.2, tp[2] - 0.34])[1] + F * 0.9; label('station', 0, sy, C.ink2, V.p([tp[0] - 0.3, 0, 0])[0]); }
     }
@@ -503,6 +510,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     }
     if (b.kind === 'metal') return ['It takes about 6 minutes', ''];
     if (b.kind === 'station') return ['Brass screw on the station', ''];
+    if (b.kind === 'ext') return ['No extender? Tap Next', ''];
     if (b.kind === 'menu') return ['2 (MENU) down, 1 (SEL) picks', st.press ? 'press' : ''];
     if (b.kind === 'find') return ['Then press 1 (SEL) to start', t > b.dur * 0.6 ? 'press' : ''];
     if (b.kind === 'save') return [t < 2.4 ? 'Press 2 (MENU) for Yes' : 'Now press 1 (SEL)', 'press'];
