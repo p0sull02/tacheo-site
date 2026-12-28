@@ -10,7 +10,7 @@ window.TACHEO_RES_STATE = (function (R) { var n = Date.now(); return R.FORCE || 
 window.TACHEO_RESERVATIONS_OPEN = window.TACHEO_RES_STATE === 'open';
 /* Units in stock: the most of each that one cart can hold. Update the number here and the "left" label in shop.html. */
 window.TACHEO_STOCK = { 'tacheo-td1-u': 3 };
-/* Deals, applied by the cart on its own. Minis: every MINI_BUNDLE_QTY minis (any mix) cost MINI_BUNDLE_PRICE together (off: minis are $3 each, so 3 for $12 would cost more).
+/* Deals, applied by the cart on its own. Minis: every MINI_BUNDLE_QTY minis (any mix) cost MINI_BUNDLE_PRICE together (off: minis are $2.50 each, so 3 for $12 would cost more).
    Set a number to 0 to switch the deal off. Shipping is never free: every order pays the shipping worked out at checkout (TACHEO_SHIP below). */
 window.TACHEO_DEALS = { MINI_BUNDLE_QTY: 0, MINI_BUNDLE_PRICE: 0 };
 window.TACHEO_W3F_KEY = '90b9ae25-903a-4e1b-9ab0-059ef89b009b';
@@ -35,15 +35,16 @@ window.TACHEO_SHIP = {
 };
 window.tacheoReady = function () { return !!(window.TACHEO_W3F_KEY || (window.TACHEO_FORM_URL || '').indexOf('/exec') > 0); };
 window.tacheoSend = function (d) {
+  function usd(n) { return '$' + (n % 1 ? n.toFixed(2) : n); }   // $10, but $2.50
   function line(k, v) { return v ? k + ': ' + v + '\n' : ''; }
   function fail(e) { return { ok: false, error: (e && e.message) || 'network' }; }
   var sends = [];
   if (window.TACHEO_W3F_KEY) {
     var kind = d.kind === 'order' ? 'ORDER' : d.kind === 'reservation' ? 'RESERVATION' : /^STOCK ALERT:/.test(d.notes || '') ? 'STOCK ALERT' : 'MESSAGE';
     var m = line('Name', d.name) + line('Email', d.email) + line('Phone', d.phone) + line('Ship to', d.shipTo);
-    if (d.items) m += '\nItems:\n' + d.items.filter(function (i) { return i.each >= 0; }).map(function (i) { return '  ' + i.qty + ' x ' + i.name + ' @ $' + i.each; }).join('\n') +
-      (d.discount ? '\nItems before discount: $' + d.itemsBeforeDiscount + '\n' + d.discountNote + ': -$' + d.discount : '') +
-      '\nItems total: $' + d.itemsTotal + '\nShipping: $' + d.shipping + (d.shippingToConfirm ? ' (shipping to confirm)' : '') + (d.shippingNote ? ' (' + d.shippingNote + ')' : '') + '\nEstimate: ' + d.estimate + '\n';
+    if (d.items) m += '\nItems:\n' + d.items.filter(function (i) { return i.each >= 0; }).map(function (i) { return '  ' + i.qty + ' x ' + i.name + ' @ ' + usd(i.each); }).join('\n') +
+      (d.discount ? '\nItems before discount: ' + usd(d.itemsBeforeDiscount) + '\n' + d.discountNote + ': -' + usd(d.discount) : '') +
+      '\nItems total: ' + usd(d.itemsTotal) + '\nShipping: ' + usd(d.shipping) + (d.shippingToConfirm ? ' (shipping to confirm)' : '') + (d.shippingNote ? ' (' + d.shippingNote + ')' : '') + '\nEstimate: ' + d.estimate + '\n';
     if (d.kind === 'reservation') m += line('Units', d.qty) + line('Add-ons', (d.addons || []).join(', ')) + line('Custom name', d.customName) + line('Estimate', d.estimate) + line('Wants text', d.wantsText ? 'yes' : 'no');
     m += (d.notes ? '\nNotes:\n' + d.notes + '\n' : '') + '\nPage: ' + d.page;
     sends.push(fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

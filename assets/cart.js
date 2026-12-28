@@ -4,7 +4,7 @@
   var KEY = 'tacheoCart';
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} badge(); }
-  function money(n) { return '$' + n.toLocaleString('en-US'); }
+  function money(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }   // $10, but $2.50
   function count(c) { return c.reduce(function (a, i) { return a + i.qty; }, 0); }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
@@ -66,7 +66,7 @@
     return { cost: Math.max(Math.ceil(rate * (1 + S.PAD)), S.MIN || 0, td1 * S.TD1U_FLOOR), oz: oz, zone: zone };
   }
 
-  // Deals (TACHEO_DEALS in config.js): a mini bundle (off since minis went to $3 each). Shipping is always charged.
+  // Deals (TACHEO_DEALS in config.js): a mini bundle (off: minis are $2.50 each). Shipping is always charged.
   var DEALS = window.TACHEO_DEALS || {};
   function bundle(c) {
     var q = DEALS.MINI_BUNDLE_QTY, p = DEALS.MINI_BUNDLE_PRICE; if (!q || !p) return { sets: 0, off: 0 };
@@ -117,8 +117,8 @@
   var OUT = ['impact-case', 'tacheo-td1-u'];
   (function () { var c = load(), k = c.filter(function (i) { return OUT.indexOf(i.id) < 0; }); if (k.length !== c.length) save(k); })();
 
-  // Minis are $3 each: a mini saved in a cart at an older price is repriced.
-  var MINI_PRICE = 3;
+  // Minis are $2.50 each: a mini saved in a cart at an older price is repriced.
+  var MINI_PRICE = 2.5;
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.mini && i.price !== MINI_PRICE) { i.price = MINI_PRICE; ch = true; } }); if (ch) save(c); })();
 
   // The bumper is $40 (it was $49, and $35 before that): reprice one saved in a cart at an older price.
