@@ -68,6 +68,7 @@
 .cs-poses{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .cs-poses li{min-width:0;text-align:center;font-weight:600;font-size:1rem;line-height:1.2}
 .cs-poses canvas{display:block;width:100%;aspect-ratio:1/.86;border:1px solid var(--rule);border-radius:4px;background:var(--deck);margin-bottom:8px}
+.cs-stn{margin:16px 0 0;font-size:1.1875rem;max-width:62ch}
 .cs-save{margin:32px 0 0;font-size:1.1875rem;max-width:60ch}
 .cs-err{margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 48px}
 .cs-err dt{font-weight:700;font-size:1.125rem}
