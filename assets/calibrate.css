@@ -1,0 +1,49 @@
+/* Tacheo TD-2 calibration walk-through (calibrate.js). Copyright (C) 2026 Phillip M. Sullivan. Uses the variables in site.css. */
+.calib{max-width:760px;margin:0 auto;background:var(--deck);border:1px solid var(--rule);border-radius:10px;padding:16px;color:var(--ink)}
+.cb-chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;position:relative}
+.cb-chips::-webkit-scrollbar{display:none}
+.cb-chip{flex:1 0 auto;min-height:44px;padding:4px 8px;border:0;border-bottom:4px solid var(--level);background:none;font:600 .9375rem/1.2 var(--text);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.cb-chip.past{border-color:var(--cyan)}
+.cb-chip.on{border-color:var(--orange);color:var(--ink);font-weight:700}
+.cb-title{padding:16px 4px 12px;min-height:9.25rem}
+.cb-title p{margin:0}
+.calib .cb-n{font-size:1rem;font-weight:600;color:var(--ink2);line-height:1.3}
+.calib .cb-big{font-family:var(--display);font-style:italic;font-weight:800;font-size:clamp(2.25rem,8.5vw,3.25rem);line-height:1;margin:4px 0 8px}
+.calib .cb-sub{font-size:1.1875rem;line-height:1.35}
+.cb-stage{position:relative;border-radius:6px;overflow:hidden;background:var(--tint)}
+.calib canvas{display:block;width:100%}
+.cb-cue{min-height:48px;display:flex;align-items:center;justify-content:center;padding:8px 12px;font-weight:700;font-size:1.25rem;line-height:1.2;background:var(--tint);color:var(--ink)}
+.cb-cue.still{background:var(--ink);color:#fff}
+.cb-cue.press{background:var(--orange);color:var(--ink)}
+.cb-cue.ok{background:var(--ok);color:#fff}
+.cb-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:end}
+.cb-pair figure{margin:0;min-width:0}
+.cb-pair figcaption{font-size:.9375rem;color:var(--ink2);margin-top:8px;text-align:center}
+.cb-scr{border-radius:4px;background:#000C10}
+.cb-bar{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:16px}
+.cb-btn{min-height:52px;border:1px solid var(--field);border-radius:6px;background:var(--deck);color:var(--ink);font:700 1.125rem/1 var(--text);cursor:pointer}
+.cb-btn:disabled{opacity:.4;cursor:default}
+.cb-next{background:var(--orange);border-color:var(--orange)}
+.cb-btn:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--ink)}
+.cb-dots{display:flex;justify-content:center;gap:8px;margin-top:16px;height:8px}
+.cb-dots i{width:8px;height:8px;border-radius:50%;background:var(--level)}
+.cb-dots i.past{background:var(--cyan)}.cb-dots i.on{background:var(--orange)}
+@media (max-width:360px){.cb-cue{font-size:1.0625rem}.cb-chip{padding:4px;font-size:.875rem}}
+@media (max-width:420px){.calib{padding:12px 8px}.cb-pair{gap:8px}}
+
+/* the page's cheat sheet */
+.cs-same{display:flex;flex-wrap:wrap;gap:8px 32px;padding-left:1.25em;margin:16px 0 0;font-size:1.1875rem;font-weight:600}
+.cs{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:32px 48px}
+.cs>li{border-top:4px solid var(--level);padding-top:12px;min-width:0}
+.cs h3{font-size:1.75rem;margin:0}
+.cs p{margin:4px 0 12px;color:var(--ink2);font-size:1.0625rem}
+.cs-poses{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cs-poses li{min-width:0;text-align:center;font-weight:600;font-size:1rem;line-height:1.2}
+.cs-poses canvas{display:block;width:100%;aspect-ratio:1/.86;border:1px solid var(--rule);border-radius:4px;background:var(--deck);margin-bottom:8px}
+.cs-save{margin:32px 0 0;font-size:1.1875rem;max-width:60ch}
+.cs-err{margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 48px}
+.cs-err dt{font-weight:700;font-size:1.125rem}
+.cs-err dd{margin:4px 0 0;color:var(--ink2)}
+.cs-fw{margin:32px 0 0;color:var(--ink2);font-size:.9375rem}
+@media (max-width:560px){.cs-poses{grid-template-columns:1fr 1fr;gap:16px 12px}.cs-same{flex-direction:column}}
+#help .faq{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
