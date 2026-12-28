@@ -8,7 +8,7 @@
   var SCR_STAGE = 4, SCR_HOLD = 10, SCR_SAVE = 34, SCR_HINT = 37;
   var C = { paper: '#F4F5F3', ink: '#1C2226', ink2: '#59636B', orange: '#FF671F', red: '#E3261B', blue: '#2F6CAA', blueD: '#234F7C',
     level: '#B9C3CF', tint: '#E6EBF1', tan: '#E1DCD2', tanD: '#CDC6B8', rock: '#C3C9CF', rockT: '#DDE1E5', rockD: '#A3ABB3', skin: '#D9A47C', ok: '#1E7B3A' };
-  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4';
+  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4?v=f89db026';
 
   /* ---- small 3-D maths: x ahead (laser), y left, z up ---- */
   function qAxis(x, y, z, deg) { var h = deg * D2R / 2, s = Math.sin(h); return [Math.cos(h), x * s, y * s, z * s]; }
