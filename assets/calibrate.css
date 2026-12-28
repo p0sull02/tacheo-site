@@ -1,6 +1,6 @@
 /* Tacheo TD-2 calibration walk-through (calibrate.js). Copyright (C) 2026 Phillip M. Sullivan. Uses the variables in site.css.
    The player always fits the window under the site menu; calibrate.js sets --u (its base type size), .wide, .low, .slim and .stack from the room it has. */
-.calib{--u:16px;font-size:var(--u);box-sizing:border-box;width:100%;max-width:1180px;height:clamp(440px,calc(100vh - 80px),860px);height:clamp(440px,calc(100svh - 80px),860px);margin:0 auto;background:var(--deck);border:1px solid var(--rule);border-radius:10px;padding:.75em;color:var(--ink);
+.calib{--u:16px;font-size:var(--u);box-sizing:border-box;width:100%;max-width:1180px;height:clamp(440px,calc(100vh - 80px - var(--cal-head,0px)),860px);height:clamp(440px,calc(100svh - 80px - var(--cal-head,0px)),860px);margin:0 auto;background:var(--deck);border:1px solid var(--rule);border-radius:10px;padding:.75em;color:var(--ink);
   display:grid;gap:.5em 1em;grid-template:"chips" auto "title" auto "stage" minmax(0,1.15fr) "pair" minmax(0,1fr) "bar" auto/minmax(0,1fr)}
 .calib.wide{grid-template:"chips chips" auto "stage title" auto "stage pair" minmax(0,1fr) "stage bar" auto/minmax(0,1.3fr) minmax(0,1fr);gap:.75em 1.25em}
 @media (max-height:520px){.calib{height:clamp(256px,calc(100svh - 68px),860px)}}
@@ -51,6 +51,13 @@
 .cb-dots i{width:8px;height:8px;border-radius:50%;background:var(--level)}
 .cb-dots i.past{background:var(--cyan)}.cb-dots i.on{background:var(--orange)}
 .low .cb-title{min-height:0}.low .cb-tool{min-height:32px}.low{gap:.4em 1em;padding:.5em .75em}.low .cb-dots{display:none}.low .cb-chip{min-height:32px}
+
+/* calibrate.html: a one-line heading, so the whole player is in the window as the page opens */
+.cal-first{--cal-head:48px;padding:0 0 48px;border-top:0}
+.cal-head{display:flex;align-items:center;gap:16px;height:56px;overflow:hidden}
+.cal-head h1{font-size:2rem;line-height:1;margin:0;flex:none}
+.cal-head p{margin:0;color:var(--ink2);font-size:1.0625rem;line-height:1.25;max-width:none}
+@media (max-width:760px){.cal-head p{display:none}}
 
 /* the page's cheat sheet */
 .cs-same{display:flex;flex-wrap:wrap;gap:8px 32px;padding-left:1.25em;margin:16px 0 0;font-size:1.1875rem;font-weight:600}

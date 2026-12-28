@@ -547,16 +547,17 @@
       if (isFull()) return; var b = root.getBoundingClientRect(); if (b.top < 56 || b.bottom > window.innerHeight) root.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
     }
     bar.addEventListener('click', snug); chips.addEventListener('click', snug);
-    function go(i, p) { bi = Math.max(0, Math.min(BEATS.length - 1, i)); t = still ? restT() : 0; playing = p; shown = -1; draw(); kick(); }
+    function go(i, p) { bi = Math.max(0, Math.min(BEATS.length - 1, i)); playing = p; t = still ? restT() : p ? 0 : startT(); shown = -1; draw(); kick(); }
+    function startT() { var b = BEATS[bi]; return b.kind !== 'hold' ? 0 : STEPS[b.step].holds[b.hold].first ? 2.2 : T_MOVE + 0.01; }
     function restT() { var b = BEATS[bi]; return b.kind === 'hold' ? (STEPS[b.step].holds[b.hold].first ? 2.6 : T_MOVE + 0.05) : b.dur - 0.05; }
     function frame(now) {
-      raf = 0; var dt = Math.min(0.1, (now - last) / 1000); last = now;
+      raf = 0; now = performance.now(); var dt = Math.min(0.5, (now - last) / 1000); last = now;   // from one frame to the next, the drawing included
       if (!vis) return;
       t += dt;
-      if (t >= BEATS[bi].dur) { if (!playing) { t = 0; } else if (bi < BEATS.length - 1) { bi++; t = 0; } else { playing = false; t = BEATS[bi].dur - 0.01; shown = -1; draw(); return; } }
-      draw(); kick();
+      if (t >= BEATS[bi].dur) { if (!playing) { t = startT(); } else if (bi < BEATS.length - 1) { bi++; t = 0; } else { playing = false; t = BEATS[bi].dur - 0.01; shown = -1; draw(); return; } }
+      draw(); kick(true);
     }
-    function kick() { if (raf || !vis || (still && !playing)) return; if (!playing && bi === BEATS.length - 1 && t >= BEATS[bi].dur - 0.02) return; last = performance.now(); raf = requestAnimationFrame(frame); }
+    function kick(on) { if (raf || !vis || (still && !playing)) return; if (!playing && bi === BEATS.length - 1 && t >= BEATS[bi].dur - 0.02) return; if (!on) last = performance.now(); raf = requestAnimationFrame(frame); }
     // Next and Back leave play mode: the one pose repeats until the reader is ready for the next
     next.onclick = function () { if (bi === BEATS.length - 1) go(0, !still); else go(bi + 1, false); };
     back.onclick = function () { go(bi - 1, false); };
