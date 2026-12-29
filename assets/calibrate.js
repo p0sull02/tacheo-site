@@ -1,14 +1,14 @@
 /* Tacheo TD-2 calibration walk-through. Copyright (C) 2026 Phillip M. Sullivan. All rights reserved.
-   Mounts the animation into every <div data-calibrate></div> and a still pose into every <canvas data-calpose="N"> (N = hold 1-24).
-   Steps and order: buildPlan() / holdText() of the TD-2 firmware (1.17.52), Calibrate > Normal > All sensors.
-   assets/img/calibrate/screens.webp: that firmware's own screens, 320 x 240 each, 6 to a row, in the order of the SCR_ numbers. */
+   Mounts the animation into every <div data-calibrate></div> and a still pose into every <canvas data-calpose="N"> (N = Normal hold 1-24, or p1-p48 for Precision).
+   Steps and order: buildPlan() / holdText() of the TD-2 firmware (1.17.52), Calibrate > Normal and > Precision > All sensors.
+   assets/img/calibrate/screens.webp, screens-precision.webp: that firmware's own screens, 320 x 240 each, 6 to a row, in the order of the SCR_ numbers. */
 (function () {
   'use strict';
   var ME = document.currentScript, BASE = ME ? ME.src.replace(/calibrate\.js.*$/, '') : 'assets/';
   var SCR_STAGE = 4, SCR_HOLD = 10, SCR_SAVE = 34, SCR_HINT = 37;
   var C = { paper: '#F4F5F3', ink: '#1C2226', ink2: '#59636B', orange: '#FF671F', red: '#E3261B', blue: '#2F6CAA', blueD: '#234F7C',
     level: '#B9C3CF', tint: '#E6EBF1', tan: '#E1DCD2', tanD: '#CDC6B8', rock: '#C3C9CF', rockT: '#DDE1E5', rockD: '#A3ABB3', skin: '#D9A47C', ok: '#1E7B3A' };
-  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4?v=aadef8df';
+  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4?v=aadef8df', VIDEO_P = BASE + 'video/calibrate-td2-precision.mp4?v=6d1104d4';
 
   /* ---- small 3-D maths: x ahead (laser), y left, z up ---- */
   function qAxis(x, y, z, deg) { var h = deg * D2R / 2, s = Math.sin(h); return [Math.cos(h), x * s, y * s, z * s]; }
@@ -187,7 +187,7 @@
     if (!GLX || GLX.lost()) return drawUnit(V, pos, q, k, opt);
     var c = V.ctx, m = c.getTransform ? c.getTransform().a : 1, half = R3 * k * V.s, o = V.p(pos);
 var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.still && (KEPT[opt.slot] = KEPT[opt.slot] || { cv: document.createElement('canvas') });
-    var key = [Math.round(px), V.az.toFixed(2), V.el, q.map(function (v) { return v.toFixed(4); }), !!opt.press, !!opt.menu, opt.sig, sheetOk].join();
+    var key = [Math.round(px), V.az.toFixed(2), V.el, q.map(function (v) { return v.toFixed(4); }), !!opt.press, !!opt.menu, opt.sig, sheetOk, sheetPOk].join();
     if (!slot || slot.key !== key) {
       var got = GLX.draw(px, q, V.az, V.el, opt);
       if (slot) { slot.key = key; slot.cv.width = got.width; slot.cv.height = got.height; slot.cv.getContext('2d').drawImage(got, 0, 0); }
@@ -203,47 +203,66 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
   }
 
   /* ---- the plan: 6 steps of 4 holds ---- */
+  var ROLLS = ['Screen up', 'Screen right', 'Screen down', 'Screen left'];
+  var ROLLS8 = ['Screen up', 'Screen up and right', 'Screen right', 'Screen down and right', 'Screen down', 'Screen down and left', 'Screen left', 'Screen up and left'];
+  var FEEL = 'Press 1 by feel. Brass screw stays on the station.';
+  function slopeHolds(turn) {                                    // turn: the set's heading on the slope, deg clockwise from uphill
+    var names = turn ? ['Up and right', 'Down and right', 'Down and left', 'Up and left'] : ['Laser uphill', 'Laser right', 'Laser downhill', 'Laser left'];
+    return names.map(function (n, i) {
+      return { big: n, small: turn ? (i ? 'Quarter turn. Screen still up.' : 'Laser halfway between uphill and right. Screen up.') : i ? 'Quarter turn. Screen still up.' : 'Lay it down. Screen up.', q: qMul(SQ, yaw(-turn - i * 90)) };
+    });
+  }
+  function flatHolds(turn) {
+    var T = yaw(-turn), tail = turn ? ', turned 45°' : '';
+    return [['Screen up', turn ? 'Lay it flat, 45° round from the first time.' : 'Lay it flat.', yaw(0)], ['Laser up', 'Stand it on its back end. Steady it.', pitch(90)],
+      ['Screen down', 'Press 1 first. Then lay it on its face, within 3 seconds.', roll(180)], ['Laser down', 'Stand it on its laser end. Steady it.', qMul(yaw(180), pitch(-90))]]
+      .map(function (h, i) { return { big: h[0] + tail, small: h[1], q: qMul(T, h[2]), first: i === 2 }; });
+  }
+  function plan(prec) {
+    var scr = prec ? 12 : SCR_HOLD, steps = [], beats;
+    function marks(ch) {
+      [['A', 'Pick mark A', 'Brass screw on the station. Aim at something level, 10 ft or more away.', 0], ['B', 'Turn 90°. Pick mark B', 'Same station. Level again, 10 ft or more away.', 0],
+        ['C', 'Pick mark C, up high', 'Same station. 45 degrees up or steeper, 10 ft or more away.', 47], ['D', 'Pick mark D, down low', 'Same station. 45 degrees down or steeper, 10 ft or more away.', -47]]
+        .forEach(function (m, i) {
+          var names = prec ? ROLLS8 : ROLLS, deg = 360 / names.length;
+          steps.push({ key: m[0], name: 'Mark ' + m[0], mark: true, ch: ch + i, find: m[1], say: m[2], pitch: m[3], holds: names.map(function (n, j) {
+            return { big: n, q: qMul(pitch(m[3]), roll(j * deg)), small: !j ? 'Brass screw on the station. Dot on ' + m[0] + '.' : j * deg === 180 ? FEEL : (prec ? 'Roll 45 degrees' : 'Roll a quarter turn') + '. Brass screw stays on the station, dot on ' + m[0] + '.' };
+          }) });
+        });
+    }
+    steps.push({ key: 'slope', name: 'Slope', ch: 1, find: 'Find a sloped rock', say: 'About 20 to 40 degrees. No need to measure it.', holds: slopeHolds(0) });
+    steps.push({ key: 'flat', name: 'Flat', ch: prec ? 1 : 2, find: 'Find a flat spot', say: 'Level rock or wood. Not metal.', holds: flatHolds(0) });
+    if (prec) {
+      steps.push({ key: 'slope', name: 'Slope', ch: 2, find: 'Same slope, turned 45°', say: 'Start with the laser 45 degrees round from the first time.', holds: slopeHolds(45) });
+      steps.push({ key: 'flat', name: 'Flat', ch: 2, find: 'Flat again, turned 45°', say: 'The same four positions, turned 45 degrees from the first time.', holds: flatHolds(45) });
+    }
+    marks(3);
+    var last = steps[steps.length - 1].ch + 1;
+    beats = [
+      { ch: 0, kind: 'metal', dur: 5, title: 'Get away from metal', sub: 'Go outside. Unplug USB. Put phone, keys and lamp down a few steps away.', scr: null },
+      { ch: 0, kind: 'station', dur: 6, title: 'Pick a station', sub: 'A solid rock or tree. Marks A to D are all shot from it. Never hold the unit in the air.', scr: null },
+      { ch: 0, kind: 'ext', dur: 6, title: 'Got the rod extender?', sub: 'Screw it on first. Run Calibrate > Factory > Laser distance. Do every mark from its tip.', scr: null },
+      { ch: 0, kind: 'menu', dur: 7.5, title: 'Start it on the unit', sub: 'Menu > Calibrate > ' + (prec ? 'Precision' : 'Normal') + ' > All sensors' }
+    ];
+    steps.forEach(function (s, si) {
+      beats.push({ ch: s.ch, kind: 'find', step: si, dur: 4, title: s.find, sub: s.say, scr: (prec ? 4 : SCR_STAGE) + si });
+      s.holds.forEach(function (h, hi) { h.n = scr - (prec ? 11 : SCR_HOLD - 1); beats.push({ ch: s.ch, kind: 'hold', step: si, hold: hi, dur: 4.8, title: h.big, sub: h.small, scr: scr++ }); });
+    });
+    beats.push({ ch: last, kind: 'save', dur: 5.5, title: 'Pick Yes to save', sub: 'Make sure Yes is lit, then press 1 (SEL). Press 2 (MENU) to change it.' });
+    beats.push({ ch: last, kind: 'done', dur: 4.5, title: 'Done!', sub: 'Your TD-2 is calibrated.', scr: SCR_SAVE + 2 });
+    return { prec: prec, steps: steps, beats: beats, chapters: prec ? ['Ready', 'Set 1', 'Set 2', 'A', 'B', 'C', 'D', 'Save'] : ['Ready', 'Slope', 'Flat', 'A', 'B', 'C', 'D', 'Save'] };
+  }
   var SLOPE = 30, SQ = pitch(SLOPE), SN = qRot(SQ, [0, 0, 1]);
-  var ROLLS = [['Screen up', ''], ['Screen right', ''], ['Screen down', 'Press 1 by feel. Brass screw stays on the station.'], ['Screen left', '']];
-  var STEPS = [
-    { key: 'slope', name: 'Slope', find: 'Find a sloped rock', say: 'About 20 to 40 degrees. No need to measure it.', holds: [
-      { big: 'Laser uphill', small: 'Lay it down. Screen up.', q: SQ }, { big: 'Laser right', small: 'Quarter turn. Screen still up.', q: qMul(SQ, yaw(-90)) },
-      { big: 'Laser downhill', small: 'Quarter turn. Screen still up.', q: qMul(SQ, yaw(-180)) }, { big: 'Laser left', small: 'Quarter turn. Screen still up.', q: qMul(SQ, yaw(-270)) }] },
-    { key: 'flat', name: 'Flat', find: 'Find a flat spot', say: 'Level rock or wood. Not metal.', holds: [
-      { big: 'Screen up', small: 'Lay it flat.', q: yaw(0) }, { big: 'Laser up', small: 'Stand it on its back end. Steady it.', q: pitch(90) },
-      { big: 'Screen down', small: 'Press 1 first. Then lay it on its face, within 3 seconds.', q: roll(180), first: true }, { big: 'Laser down', small: 'Stand it on its laser end. Steady it.', q: qMul(yaw(180), pitch(-90)) }] },
-    { key: 'A', name: 'Mark A', find: 'Pick mark A', say: 'Brass screw on the station. Aim at something level, 10 ft or more away.', pitch: 0 },
-    { key: 'B', name: 'Mark B', find: 'Turn 90°. Pick mark B', say: 'Same station. Level again, 10 ft or more away.', pitch: 0 },
-    { key: 'C', name: 'Mark C', find: 'Pick mark C, up high', say: 'Same station. 45 degrees up or steeper, 10 ft or more away.', pitch: 47 },
-    { key: 'D', name: 'Mark D', find: 'Pick mark D, down low', say: 'Same station. 45 degrees down or steeper, 10 ft or more away.', pitch: -47 }
-  ];
-    STEPS.forEach(function (s) {
-    if (s.holds) return;
-    s.holds = ROLLS.map(function (r, i) { return { big: r[0], small: i === 2 ? r[1] : i ? 'Roll a quarter turn. Brass screw stays on the station, dot on ' + s.key + '.' : 'Brass screw on the station. Dot on ' + s.key + '.', q: qMul(pitch(s.pitch), roll(i * 90)) }; });
-  });
-
-  /* beats: one thing at a time */
-  var BEATS = [
-    { ch: 0, kind: 'metal', dur: 5, title: 'Get away from metal', sub: 'Go outside. Unplug USB. Put phone, keys and lamp down a few steps away.', scr: null },
-    { ch: 0, kind: 'station', dur: 6, title: 'Pick a station', sub: 'A solid rock or tree. Marks A to D are all shot from it. Never hold the unit in the air.', scr: null },
-    { ch: 0, kind: 'ext', dur: 6, title: 'Got the rod extender?', sub: 'Screw it on first. Run Calibrate > Factory > Laser distance. Do every mark from its tip.', scr: null },
-    { ch: 0, kind: 'menu', dur: 7.5, title: 'Start it on the unit', sub: 'Menu > Calibrate > Normal > All sensors' }
-  ];
-  STEPS.forEach(function (s, si) {
-    BEATS.push({ ch: si + 1, kind: 'find', step: si, dur: 4, title: s.find, sub: s.say, scr: SCR_STAGE + si });
-    s.holds.forEach(function (h, hi) { BEATS.push({ ch: si + 1, kind: 'hold', step: si, hold: hi, dur: 4.8, title: h.big, sub: h.small, scr: SCR_HOLD + si * 4 + hi }); });
-  });
-  BEATS.push({ ch: 7, kind: 'save', dur: 5.5, title: 'Pick Yes to save', sub: 'Make sure Yes is lit, then press 1 (SEL). Press 2 (MENU) to change it.' });
-  BEATS.push({ ch: 7, kind: 'done', dur: 4.5, title: 'Done!', sub: 'Your TD-2 is calibrated.', scr: SCR_SAVE + 2 });
-  var CHAPTERS = ['Ready', 'Slope', 'Flat', 'A', 'B', 'C', 'D', 'Save'];
+  var NORMAL = plan(false), PRECISION = plan(true);
   var T_MOVE = 0.9, T_PRESS = 1.6, T_READ = 4.0;                   // in a hold: move, press 1, 3 - 2 - 1, taken
 
-  var sheet = new Image(), sheetOk = false, waiting = [];
+  var sheet = new Image(), sheetP = new Image(), sheetOk = false, sheetPOk = false, waiting = [];
   sheet.onload = function () { sheetOk = true; waiting.forEach(function (f) { f(); }); };
-  function blit(c, i) { if (sheetOk) c.drawImage(sheet, (i % 6) * 320, Math.floor(i / 6) * 240, 320, 240, 0, 0, 320, 240); else { c.fillStyle = '#000C10'; c.fillRect(0, 0, 320, 240); } }
+  sheetP.onload = function () { sheetPOk = true; waiting.forEach(function (f) { f(); }); };
+  function blit(c, i, p) { if (p ? sheetPOk : sheetOk) c.drawImage(p ? sheetP : sheet, (i % 6) * 320, Math.floor(i / 6) * 240, 320, 240, 0, 0, 320, 240); else { c.fillStyle = '#000C10'; c.fillRect(0, 0, 320, 240); } }
   function drawScreen(c, st) {                                   // the unit's page, 320 x 240
     if (st.scr === null || st.scr === undefined) { c.fillStyle = '#000C10'; c.fillRect(0, 0, 320, 240); return; }
-    blit(c, st.scr);
+    blit(c, st.scr, st.prec);
     if (st.count >= 0) {                                         // the countdown bar and its hint, as the firmware draws them
       if (sheetOk) c.drawImage(sheet, (SCR_HINT % 6) * 320, Math.floor(SCR_HINT / 6) * 240 + 206, 320, 34, 0, 206, 320, 34);
       c.fillStyle = '#294052'; rr(c, 10, 112, 300, 32, 6); c.fill(); c.fillStyle = '#000C10'; rr(c, 12, 114, 296, 28, 5); c.fill();
@@ -261,36 +280,36 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
   function extender(V, tip, fwd, k) {                            // the orange screw-on point, from its tip to the back of the case
     [[2, 17, 5.5], [15, 25, 8.8], [24, 35, 11.8], [34, 40, 8.8]].forEach(function (g) { V.line([add(tip, fwd, g[0] * k), add(tip, fwd, g[1] * k)], g[2] > 11 ? '#E0560F' : C.orange, g[2] * k); });
   }
-  function place(si, q) {
-    var s = STEPS[si];
+  function place(s, q) {
     if (s.key === 'slope') return add(ROCKC, SN, standOff(q, SN) * K);
     if (s.key === 'flat') return add(TABLE, [0, 0, 1], standOff(q, [0, 0, 1]) * K);
     return onStation(q);
   }
   var REST_Q = pitch(-8), REST_P = [0.42, -0.06, 1.12];
 
-  function stateAt(bi, t) {
-    var b = BEATS[bi], st = { b: b, t: t, scr: b.scr, count: -1, press: false, beam: false, q: REST_Q, pos: REST_P, hands: 1, si: b.step, taken: false };
+  function stateAt(P, bi, t) {
+    var b = P.beats[bi], S = P.steps[b.step], st = { S: S, plan: P, b: b, t: t, scr: b.scr, count: -1, press: false, beam: false, q: REST_Q, pos: REST_P, hands: 1, si: b.step, taken: false };
     if (b.kind === 'station' || b.kind === 'ext') { st.ext = b.kind === 'ext'; st.q = yaw(0); st.pos = onStation(st.q, st.ext); }
+    st.prec = P.prec && b.kind !== 'save' && b.kind !== 'done';   // the save pages are the same ones
     if (b.kind === 'menu') { var m = Math.min(3, Math.floor(t / (b.dur / 4))); st.scr = m; st.press = t / (b.dur / 4) - m > 0.72 && t < b.dur; }
     if (b.kind === 'save') { st.scr = SCR_SAVE + (t > 2.4 ? 1 : 0); st.press = t > 4.4; st.menu = t > 1.8 && t < 2.4; }
     if (b.kind === 'find') {
-      var s = STEPS[b.step], aim = b.step > 1; st.beam = aim && t > 1.6;
-      if (aim) { var e = ease((t - 0.6) / 1.0); st.q = qSlerp(yaw(0), s.holds[0].q, e); st.pos = onStation(st.q); }
+      var aim = S.mark; st.beam = aim && t > 1.6;
+      if (aim) { var e = ease((t - 0.6) / 1.0); st.q = qSlerp(yaw(0), S.holds[0].q, e); st.pos = onStation(st.q); }
     }
     if (b.kind === 'hold') {
-      var S = STEPS[b.step], h = S.holds[b.hold], from, fp;
-      if (b.hold) { from = h.first ? yaw(0) : S.holds[b.hold - 1].q; fp = place(b.step, from); if (h.first) fp = add(fp, [0, 0, 1], 0.12); } else if (b.step > 1) { from = h.q; fp = place(b.step, h.q); } else { from = REST_Q; fp = REST_P; }
+      var h = S.holds[b.hold], from, fp;
+      if (b.hold) { from = h.first ? S.holds[0].q : S.holds[b.hold - 1].q; fp = place(S, from); if (h.first) fp = add(fp, [0, 0, 1], 0.12); } else if (S.mark) { from = h.q; fp = place(S, h.q); } else { from = REST_Q; fp = REST_P; }
       // on its face the buttons are out of reach: press first, turn it over in the 3 seconds (it only has to be still when they are up)
-      var on = h.first ? 0.9 : T_PRESS, mv = h.first ? (t - 1.0) / 1.1 : t / T_MOVE, k = ease(mv), to = place(b.step, h.q);
-      st.q = qSlerp(from, h.q, k); st.pos = b.step > 1 ? onStation(st.q) : mix(fp, to, k);
-      if (b.step < 2 && k > 0 && k < 1) st.pos = add(st.pos, b.step ? [0, 0, 1] : SN, Math.sin(k * Math.PI) * 0.13);
-      st.beam = b.step > 1;
+      var on = h.first ? 0.9 : T_PRESS, mv = h.first ? (t - 1.0) / 1.1 : t / T_MOVE, k = ease(mv), to = place(S, h.q);
+      st.q = qSlerp(from, h.q, k); st.pos = S.mark ? onStation(st.q) : mix(fp, to, k);
+      if (!S.mark && k > 0 && k < 1) st.pos = add(st.pos, S.key === 'flat' ? [0, 0, 1] : SN, Math.sin(k * Math.PI) * 0.13);
+      st.beam = !!S.mark;
       st.lift = Math.sin(Math.max(0, Math.min(1, mv)) * Math.PI); st.press = t > (h.first ? 0.25 : T_MOVE + 0.15) && t < on;
       if (t >= on && t < T_READ) st.count = (t - on) / (T_READ - on);
       st.turning = h.first && t >= on && t < 2.1;
       st.taken = t >= T_READ;
-      st.hands = b.step > 1 || (b.step === 1 && b.hold % 2) ? 1 : t < T_PRESS + (h.first ? 0.6 : 0) ? 1 : 1 - ease((t - T_PRESS - (h.first ? 0.6 : 0)) / 0.4);
+      st.hands = S.mark || (S.key === 'flat' && b.hold % 2) ? 1 : t < T_PRESS + (h.first ? 0.6 : 0) ? 1 : 1 - ease((t - T_PRESS - (h.first ? 0.6 : 0)) / 0.4);
     }
     return st;
   }
@@ -304,12 +323,12 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
   }
   function caver(V, st, hd, drawUnitNow) {                       // hd: heading, deg. Drawn far side first, the unit between the arms.
     var c = V.ctx, H = yaw(hd), up = 0, look = -18;
-    if (st.b.kind === 'hold' || st.b.kind === 'find') { var s = STEPS[st.si]; if (s.pitch !== undefined) look = s.pitch * 0.62; else look = -34; }
+    if (st.b.kind === 'hold' || st.b.kind === 'find') { var s = st.S; if (s.pitch !== undefined) look = s.pitch * 0.62; else look = -34; }
     if (st.b.kind === 'done') { look = 4; }
-    var stn = st.si > 1 || st.b.kind === 'station' || st.ext, by = stn ? SIDE : [0, 0];
+    var stn = (st.S && st.S.mark) || st.b.kind === 'station' || st.ext, by = stn ? SIDE : [0, 0];
     function L(p) { return qRot(H, [p[0] + by[0], p[1] + by[1], p[2]]); }
     function D(p) { return qRot(H, p); }
-    var lean = stn ? 0.17 : st.si < 2 && st.b.kind === 'hold' ? 0.12 : 0.03, pel = [0, 0, 0.94], ch = [lean, 0, 1.42];
+    var lean = stn ? 0.17 : st.S && !st.S.mark && st.b.kind === 'hold' ? 0.12 : 0.03, pel = [0, 0, 0.94], ch = [lean, 0, 1.42];
     var suit = C.blue, suitD = C.blueD, boot = '#2A3035', glove = '#30373D';
     function leg(y, x, col) { var f = limb(V, L([0, y, 0.92]), L([x, y * 1.35, 0.09]), 0.425, 0.425, D([1, 0, 0]), 0.165, 0.125, col); V.line([L([x - 0.03, y * 1.35, 0.05]), L([x + 0.14, y * 1.35, 0.045])], boot, 0.10); V.line([L([x, y * 1.35, 0.06]), L([x, y * 1.35, 0.17])], boot, 0.13); return f; }
     var pos = add(st.pos, [-by[0], -by[1], 0]), off = st.hands < 1 ? (1 - st.hands) * 0.16 : 0, r = 0.075;
@@ -358,7 +377,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     none: [-0.95, 1.55, -0.12, 2.05], slope: [-0.75, 1.75, -0.12, 2.02], flat: [-0.75, 1.75, -0.12, 2.02], A: [-0.6, 4.05, -0.2, 2.15], B: [-0.6, 4.05, -0.2, 2.15], C: [-0.7, 3.5, -0.2, 4.45], D: [-0.7, 3.5, -1.35, 2.05]
   };
   function drawScene(c, w, h, st) {
-    var b = st.b, key = st.si === undefined ? 'none' : STEPS[st.si].key, f = FRAME[key], F = Math.max(13, Math.min(30, w * 0.028, h * 0.05));
+    var b = st.b, key = st.S ? st.S.key : 'none', aimed = !!(st.S && st.S.mark), f = FRAME[key], F = Math.max(13, Math.min(30, w * 0.028, h * 0.05));
     var s = Math.min(w / (f[1] - f[0]), h / (f[3] - f[2])) * 0.97, hd = 0, az = -8;
     if (key === 'B') { hd = -90; az = -98; if (b.kind === 'find') { var k = ease((st.t - 0.2) / 1.2); hd = -90 * k; az = -8 - 90 * k; } }
     var bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#DCE5ED'); bg.addColorStop(1, C.paper); c.fillStyle = bg; c.fillRect(0, 0, w, h);
@@ -366,8 +385,8 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     for (var i = 0; i < 6; i++) { c.beginPath(); c.ellipse(w * 0.82, h * 0.1, w * (0.1 + i * 0.075), h * (0.09 + i * 0.085), -0.25, 0, 7); c.stroke(); }
     // the frame's middle, turned with the camera
     var mid = (f[0] + f[1]) / 2, ma = (az + 8) * D2R, V = new View(c, az, 11, s, [mid * Math.cos(ma), mid * Math.sin(ma), (f[2] + f[3]) / 2], w / 2, h / 2);
-    var U = null, dir = qRot(yaw(hd), qRot(pitch(st.si > 1 ? STEPS[st.si].pitch : 0), [1, 0, 0])), tgt = null, stn = st.si > 1 || b.kind === 'station' || st.ext, VL = new View(c, az - hd, 11, s, [mid, 0, (f[2] + f[3]) / 2], w / 2, h / 2);
-    if (st.si > 1) tgt = add(qRot(yaw(hd), onStation(STEPS[st.si].holds[0].q)), dir, 3.3);
+    var U = null, dir = qRot(yaw(hd), qRot(pitch(aimed ? st.S.pitch : 0), [1, 0, 0])), tgt = null, stn = aimed || b.kind === 'station' || st.ext, VL = new View(c, az - hd, 11, s, [mid, 0, (f[2] + f[3]) / 2], w / 2, h / 2);
+    if (aimed) tgt = add(qRot(yaw(hd), onStation(st.S.holds[0].q)), dir, 3.3);
 
     if (key === 'D') { ground(V, -14, 14, -16, 7, -1.0, C.tanD); prism(V, [[-9, -1.0], [0.82, -1.0], [0.70, 0], [-9, 0]], -2.2, 4, C.rock, C.tan); }
     else ground(V, -14, 14, -16, 5.5, 0);
@@ -421,14 +440,14 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
       }
       if (st.beam && tgt) V.line([U.laser, tgt], C.red, -Math.max(2, s * 0.014));
     });
-    if (st.si !== undefined && st.beam && tgt) { var d = V.p(tgt); c.fillStyle = C.red; c.beginPath(); c.arc(d[0], d[1], Math.max(3, 0.032 * s), 0, 7); c.fill(); }
+    if (st.S && st.beam && tgt) { var d = V.p(tgt); c.fillStyle = C.red; c.beginPath(); c.arc(d[0], d[1], Math.max(3, 0.032 * s), 0, 7); c.fill(); }
   }
 
   /* the unit close up, square from the caver's right side: level looks level, and a steep aim shows its real angle */
   function drawClose(c, w, h, st, still) {
     c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
-    var key = st.si === undefined ? 'none' : STEPS[st.si].key, k = 0.01, F = Math.max(12, Math.min(28, Math.min(w, h * 1.16) * 0.055)), hold = st.b.kind === 'hold';
-    var brass = null, table = st.si < 2 && hold, held = st.si > 1 || st.b.kind === 'station' || st.ext, up0 = key === 'C', dn = key === 'D', sl = key === 'slope';
+    var key = st.S ? st.S.key : 'none', k = 0.01, F = Math.max(12, Math.min(28, Math.min(w, h * 1.16) * 0.055)), hold = st.b.kind === 'hold';
+    var brass = null, table = st.S && !st.S.mark && hold, held = (st.S && st.S.mark) || st.b.kind === 'station' || st.ext, up0 = key === 'C', dn = key === 'D', sl = key === 'slope';
     var s = Math.min(w, h * 1.16) / (table ? 2.3 : held ? 2.7 : 1.55), mid = table ? [0, 0, sl ? 0.1 : 0.5] : held ? [up0 || dn ? 0.34 : 0.45, 0, up0 ? 0.36 : dn ? -0.26 : -0.12] : [0, 0, 0];
     var V = new View(c, table ? (sl ? -10 : -5) : held ? 0 : -14, held ? 20 : table ? 26 : 48, s, mid, w * 0.5, h * 0.5), pos = [0, 0, 0];
     var fwd = qRot(st.q, [1, 0, 0]), up = qRot(st.q, [0, 0, 1]);
@@ -506,9 +525,9 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
       if (st.taken) return ['Beep! Got it', 'ok'];
       if (st.turning) return ['Now lay it on its face', 'press'];
       if (st.count >= 0) return ['Keep still… ' + (3 - Math.min(2, Math.floor(st.count * 3))), 'still'];
-      return t >= T_MOVE || STEPS[b.step].holds[b.hold].first ? ['Press 1 (SEL), let go', 'press'] : ['Get in position', ''];
+      return t >= T_MOVE || st.S.holds[b.hold].first ? ['Press 1 (SEL), let go', 'press'] : ['Get in position', ''];
     }
-    if (b.kind === 'metal') return ['It takes about 6 minutes', ''];
+    if (b.kind === 'metal') return [st.plan.prec ? 'It takes about 12 minutes' : 'It takes about 6 minutes', ''];
     if (b.kind === 'station') return ['Brass screw on the station', ''];
     if (b.kind === 'ext') return ['No extender? Tap Next', ''];
     if (b.kind === 'menu') return ['2 (MENU) down, 1 (SEL) picks', st.press ? 'press' : ''];
@@ -516,7 +535,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     if (b.kind === 'save') return [t < 2.4 ? 'Press 2 (MENU) for Yes' : 'Now press 1 (SEL)', 'press'];
     return ['Saved', 'ok'];
   }
-  function count(b) { return b.kind === 'hold' ? 'Step ' + (b.step + 1) + ' · Hold ' + (b.hold + 1) + ' of 4' : b.kind === 'find' ? 'Step ' + (b.step + 1) + ' of 6' : b.ch ? 'Last bit' : 'Get ready'; }
+  function count(b, P) { return b.kind === 'hold' ? 'Step ' + (b.step + 1) + ' · Hold ' + (b.hold + 1) + ' of ' + P.steps[b.step].holds.length : b.kind === 'find' ? 'Step ' + (b.step + 1) + ' of ' + P.steps.length : b.ch ? 'Last bit' : 'Get ready'; }
   var ICON = { full: 'M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5', close: 'M4 4l12 12M16 4L4 16', save: 'M10 3v10M5.5 9L10 13.5 14.5 9M3 17h14' };
   function icon(k) { return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>'; }
   function cell(cv) { var d = el('div', 'cb-cell'); d.append(cv); return d; }
@@ -524,7 +543,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     root.classList.add('calib');
     var chips = el('div', 'cb-chips'), title = el('div', 'cb-title'), top = el('div', 'cb-top'), tools = el('div', 'cb-tools'), n = el('p', 'cb-n'), big = el('p', 'cb-big'), sub = el('p', 'cb-sub');
     var full = el('button', 'cb-tool'), save = el('a', 'cb-tool', icon('save') + '<span>Download</span>'); full.type = 'button';
-    save.href = VIDEO; save.setAttribute('download', 'Calibrate your TD-2.mp4'); save.title = 'A video of every step. It plays with no signal.'; save.setAttribute('aria-label', 'Download the video, to watch with no signal');
+     save.title = 'A video of every step. It plays with no signal.'; save.setAttribute('aria-label', 'Download the video, to watch with no signal');
     tools.append(save, full); top.append(n, tools); title.append(top, big, sub);
     var stage = el('div', 'cb-stage'), scene = el('canvas'), cue = el('div', 'cb-cue'); scene.setAttribute('role', 'img'); stage.append(cell(scene), cue);
     var pair = el('div', 'cb-pair'), f1 = el('figure'), f2 = el('figure'), close = el('canvas'), scr = el('canvas', 'cb-scr');
@@ -534,23 +553,29 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     [back, play, next].forEach(function (b) { b.type = 'button'; }); bar.append(back, play, next);
     var dots = el('div', 'cb-dots'); dots.setAttribute('aria-hidden', 'true');
     bar.append(dots); root.append(chips, title, stage, pair, bar);
-    CHAPTERS.forEach(function (nm, i) {
-      var b = el('button', 'cb-chip', nm); b.type = 'button'; b.onclick = function () { go(BEATS.findIndex(function (x) { return x.ch === i; }), playing); }; chips.append(b);
-    });
+    var P = NORMAL;
+    function fill() {                                            // the chapter chips and the video, for the plan in use
+      chips.textContent = '';
+      P.chapters.forEach(function (nm, i) {
+        var b = el('button', 'cb-chip', nm); b.type = 'button'; b.onclick = function () { go(P.beats.findIndex(function (x) { return x.ch === i; }), playing); }; chips.append(b);
+      });
+      save.href = P.prec ? VIDEO_P : VIDEO; save.setAttribute('download', P.prec ? 'Calibrate your TD-2, Precision.mp4' : 'Calibrate your TD-2.mp4');
+    }
+    fill();
     var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var bi = 0, t = 0, playing = !still, vis = false, last = 0, raf = 0, shown = -1;
     function words() {
-      var b = BEATS[bi];
-      n.textContent = count(b);
+      var b = P.beats[bi];
+      n.textContent = count(b, P);
       big.textContent = b.title; sub.textContent = b.sub; title.setAttribute('aria-live', playing ? 'off' : 'polite');
       scene.setAttribute('aria-label', 'Caver with a TD-2. ' + b.title + '. ' + b.sub); close.setAttribute('aria-label', 'The TD-2 close up: ' + b.title); scr.setAttribute('aria-label', 'The TD-2 screen at this step');
       [].forEach.call(chips.children, function (e, i) { e.classList.toggle('on', i === b.ch); e.classList.toggle('past', i < b.ch); if (i === b.ch) { e.setAttribute('aria-current', 'step'); if (chips.scrollWidth > chips.clientWidth) chips.scrollLeft = e.offsetLeft - chips.clientWidth / 2 + e.offsetWidth / 2; } else e.removeAttribute('aria-current'); });
-      dots.innerHTML = ''; BEATS.forEach(function (x, i) { if (x.ch === b.ch) dots.append(el('i', i < bi ? 'past' : i === bi ? 'on' : '')); });
-      back.disabled = bi === 0; next.textContent = bi === BEATS.length - 1 ? 'Start over' : 'Next'; play.textContent = playing ? 'Pause' : 'Play'; shown = bi;
+      dots.innerHTML = ''; P.beats.forEach(function (x, i) { if (x.ch === b.ch) dots.append(el('i', i < bi ? 'past' : i === bi ? 'on' : '')); });
+      back.disabled = bi === 0; next.textContent = bi === P.beats.length - 1 ? 'Start over' : 'Next'; play.textContent = playing ? 'Pause' : 'Play'; shown = bi;
     }
     function draw() {
       if (shown !== bi) words();
-      var st = stateAt(bi, t), a = fit(scene), q = fit(close), r = fit(scr), w = cueOf(st, t), s = w[0], cl = w[1];
+      var st = stateAt(P, bi, t), a = fit(scene), q = fit(close), r = fit(scr), w = cueOf(st, t), s = w[0], cl = w[1];
       if (a) drawScene(a.c, a.w, a.h, st); if (q) drawClose(q.c, q.w, q.h, st);
       if (r) { r.c.save(); r.c.scale(r.w / 320, r.h / 240); drawScreen(r.c, st); r.c.restore(); }
       if (cue.textContent !== s) cue.textContent = s; cue.className = 'cb-cue ' + cl;
@@ -590,34 +615,50 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
       if (isFull()) return; var b = root.getBoundingClientRect(); if (b.top < 56 || b.bottom > window.innerHeight) root.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
     }
     bar.addEventListener('click', snug); chips.addEventListener('click', snug);
-    function go(i, p) { bi = Math.max(0, Math.min(BEATS.length - 1, i)); playing = p; t = still ? restT() : p ? 0 : startT(); shown = -1; draw(); kick(); }
-    function startT() { var b = BEATS[bi]; return b.kind !== 'hold' ? 0 : STEPS[b.step].holds[b.hold].first ? 2.2 : T_MOVE + 0.01; }
-    function restT() { var b = BEATS[bi]; return b.kind === 'hold' ? (STEPS[b.step].holds[b.hold].first ? 2.6 : T_MOVE + 0.05) : b.dur - 0.05; }
+    function go(i, p) { bi = Math.max(0, Math.min(P.beats.length - 1, i)); playing = p; t = still ? restT() : p ? 0 : startT(); shown = -1; draw(); kick(); }
+    function startT() { var b = P.beats[bi]; return b.kind !== 'hold' ? 0 : P.steps[b.step].holds[b.hold].first ? 2.2 : T_MOVE + 0.01; }
+    function restT() { var b = P.beats[bi]; return b.kind === 'hold' ? (P.steps[b.step].holds[b.hold].first ? 2.6 : T_MOVE + 0.05) : b.dur - 0.05; }
     function frame(now) {
       raf = 0; now = performance.now(); var dt = Math.min(0.5, (now - last) / 1000); last = now;   // from one frame to the next, the drawing included
       if (!vis) return;
       t += dt;
-      if (t >= BEATS[bi].dur) { if (!playing) { t = startT(); } else if (bi < BEATS.length - 1) { bi++; t = 0; } else { playing = false; t = BEATS[bi].dur - 0.01; shown = -1; draw(); return; } }
+      if (t >= P.beats[bi].dur) { if (!playing) { t = startT(); } else if (bi < P.beats.length - 1) { bi++; t = 0; } else { playing = false; t = P.beats[bi].dur - 0.01; shown = -1; draw(); return; } }
       draw(); kick(true);
     }
-    function kick(on) { if (raf || !vis || (still && !playing)) return; if (!playing && bi === BEATS.length - 1 && t >= BEATS[bi].dur - 0.02) return; if (!on) last = performance.now(); raf = requestAnimationFrame(frame); }
+    function kick(on) { if (raf || !vis || (still && !playing)) return; if (!playing && bi === P.beats.length - 1 && t >= P.beats[bi].dur - 0.02) return; if (!on) last = performance.now(); raf = requestAnimationFrame(frame); }
     // Next and Back leave play mode: the one pose repeats until the reader is ready for the next
-    next.onclick = function () { if (bi === BEATS.length - 1) go(0, !still); else go(bi + 1, false); };
+    next.onclick = function () { if (bi === P.beats.length - 1) go(0, !still); else go(bi + 1, false); };
     back.onclick = function () { go(bi - 1, false); };
-    play.onclick = function () { if (playing) { playing = false; words(); paused(); } else { if (bi === BEATS.length - 1) { bi = 0; t = 0; } playing = true; words(); draw(); kick(); } };
+    play.onclick = function () { if (playing) { playing = false; words(); paused(); } else { if (bi === P.beats.length - 1) { bi = 0; t = 0; } playing = true; words(); draw(); kick(); } };
     function paused() { if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis && playing) kick(); }, { threshold: 0.15 }).observe(stage); else vis = true;
     if ('ResizeObserver' in window) new ResizeObserver(lay).observe(root); else window.addEventListener('resize', lay);
     waiting.push(draw); if (still) t = restT(); changed(); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    root.calib = { now: function () { return stateAt(bi, t); }, unit: unit, View: View, screen: drawScreen, scene: drawScene, close: drawClose, state: stateAt, cue: cueOf, count: count, chapters: CHAPTERS, go: go, seek: function (i, x) { bi = i; t = x; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, beats: BEATS };
+    function mode(prec) {
+      if (P.prec === !!prec) return; P = prec ? PRECISION : NORMAL; if (P.prec && !sheetP.src) sheetP.src = BASE + 'img/calibrate/screens-precision.webp?v=4cbf2bf9';
+      if (raf) { cancelAnimationFrame(raf); raf = 0; } fill(); go(0, !still);
+    }
+    root.calib = { mode: mode, now: function () { return stateAt(P, bi, t); }, unit: unit, View: View, screen: drawScreen, scene: drawScene, close: drawClose, state: function (i, x) { return stateAt(P, i, x); }, cue: cueOf, count: function (b) { return count(b, P); }, get chapters() { return P.chapters; }, go: go, seek: function (i, x) { bi = i; t = x; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, get beats() { return P.beats; } };
   }
   function pose(cv) {                                            // a still for the cheat sheet
-    var n = +cv.getAttribute('data-calpose') - 1, bi = BEATS.findIndex(function (b) { return b.kind === 'hold' && b.step * 4 + b.hold === n; });
-    function d() { var a = fit(cv, 0.86); if (a) drawClose(a.c, a.w, a.h, stateAt(bi, STEPS[BEATS[bi].step].holds[BEATS[bi].hold].first ? 3 : T_MOVE + 0.05), true); }
+    var id = cv.getAttribute('data-calpose'), P = id.charAt(0) === 'p' ? PRECISION : NORMAL, n = +id.replace('p', '');
+    var bi = P.beats.findIndex(function (b) { return b.kind === 'hold' && P.steps[b.step].holds[b.hold].n === n; });
+    function d() { var a = fit(cv, 0.86); if (a) drawClose(a.c, a.w, a.h, stateAt(P, bi, P.steps[P.beats[bi].step].holds[P.beats[bi].hold].first ? 3 : T_MOVE + 0.05), true); }
     waiting.push(d); d(); if ('ResizeObserver' in window) new ResizeObserver(d).observe(cv);
   }
+  /* Normal / Precision: the switch at the top of the page, and #precision in the address */
+  function modes() {
+    var all = [].slice.call(document.querySelectorAll('[data-calmode]')); if (!all.length) return;
+    function set(prec) {
+      all.forEach(function (b) { b.setAttribute('aria-pressed', (b.getAttribute('data-calmode') === 'precision') === prec); });
+      document.querySelectorAll('[data-calibrate]').forEach(function (r) { if (r.calib) r.calib.mode(prec); });
+    }
+    all.forEach(function (b) { b.addEventListener('click', function () { var prec = b.getAttribute('data-calmode') === 'precision'; history.replaceState(null, '', prec ? '#precision' : location.pathname + location.search); set(prec); }); });
+    window.addEventListener('hashchange', function () { if (location.hash === '#precision') { set(true); window.scrollTo(0, 0); } });
+    set(location.hash === '#precision');
+  }
   function start() {
-    document.querySelectorAll('[data-calibrate]').forEach(mount); document.querySelectorAll('canvas[data-calpose]').forEach(pose);
+    document.querySelectorAll('[data-calibrate]').forEach(mount); modes(); document.querySelectorAll('canvas[data-calpose]').forEach(pose);
     if (window.DecompressionStream) fetch(BASE + '3d/td2.t3d?v=72938227').then(function (x) { if (!x.ok) throw 0; return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })
       .then(function (b) { GLX = glStart(readModel(b)); waiting.forEach(function (f) { f(); }); }).catch(function () {});
     sheet.src = BASE + 'img/calibrate/screens.webp?v=01b29c94';

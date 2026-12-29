@@ -56,6 +56,12 @@
 .cal-first{--cal-head:48px;padding:0 0 48px;border-top:0}
 .cal-head{display:flex;align-items:center;gap:16px;height:56px;overflow:hidden}
 .cal-head h1{font-size:2rem;line-height:1;margin:0;flex:none}
+.cal-mode{display:flex;flex:none;border:1px solid var(--field);border-radius:8px;overflow:hidden;background:var(--deck)}
+.cal-mode button{min-height:40px;padding:4px 12px;border:0;background:none;color:var(--ink);font:700 1rem/1.1 var(--text);cursor:pointer;white-space:nowrap}
+.cal-mode button+button{border-left:1px solid var(--field)}
+.cal-mode button span{display:block;font-weight:400;font-size:.8125rem}
+.cal-mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.cs p.cs-gap{margin-top:20px}
 .cal-head p{margin:0;color:var(--ink2);font-size:1.0625rem;line-height:1.25;max-width:none}
 @media (max-width:760px){.cal-head p{display:none}}
 
@@ -77,3 +83,5 @@
 .cs-ext{flex-direction:column;font-weight:400;max-width:68ch}
 @media (max-width:560px){.cs-poses{grid-template-columns:1fr 1fr;gap:16px 12px}.cs-same{flex-direction:column}}
 #help .faq{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#precise .cs>li:first-child{grid-column:1/-1}
+#precise .cs>li:first-child p{margin-bottom:0}
