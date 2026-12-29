@@ -5,16 +5,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calibrate your TD-2: Tacheo</title>
-<meta name="description" content="Watch every step of calibrating the Tacheo TD-2: how to hold it, where to point it and which way the screen faces. 24 holds, about 6 minutes.">
+<meta name="description" content="Watch every step of calibrating the Tacheo TD-2: how to hold it, where to point it and which way the screen faces. Normal: 24 holds, about 6 minutes. Precision: 48 holds, about 12 minutes.">
 <meta property="og:title" content="Calibrate your TD-2: Tacheo">
-<meta property="og:description" content="Watch every step of calibrating the Tacheo TD-2: how to hold it, where to point it and which way the screen faces. 24 holds, about 6 minutes.">
+<meta property="og:description" content="Watch every step of calibrating the Tacheo TD-2: how to hold it, where to point it and which way the screen faces. Normal: 24 holds, about 6 minutes. Precision: 48 holds, about 12 minutes.">
 <meta property="og:image" content="https://tacheodevice.com/assets/img/td2-share-paper.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A Tacheo TD-2 cave survey instrument">
 <meta name="twitter:image" content="https://tacheodevice.com/assets/img/td2-share-paper.jpg">
 <link rel="stylesheet" href="assets/site.css?v=afd225ea">
-<link rel="stylesheet" href="assets/calibrate.css?v=17af9c79">
+<link rel="stylesheet" href="assets/calibrate.css?v=331ef7ef">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://tacheodevice.com/calibrate.html">
@@ -63,7 +63,7 @@
 
 <section id="watch" class="cal-first">
   <div class="wrap">
-    <div class="cal-head"><h1>Calibrate</h1><p>Copy the caver, one hold at a time. <b>Shoot every mark from a rock or tree, brass screw on it. Never hold it in the air.</b></p></div>
+    <div class="cal-head"><h1>Calibrate</h1><div class="cal-mode" role="group" aria-label="Which calibration"><button type="button" data-calmode="normal" aria-pressed="true">Normal <span>24 holds</span></button><button type="button" data-calmode="precision" aria-pressed="false">Precision <span>48 holds</span></button></div><p>Copy the caver, one hold at a time. <b>Shoot every mark from a rock or tree, brass screw on it. Never hold it in the air.</b></p></div>
     <div data-calibrate></div>
     <noscript><p>The animation needs JavaScript. The steps are written out below.</p></noscript>
   </div>
@@ -71,7 +71,7 @@
 
 <section id="all">
   <div class="wrap">
-    <p class="eyebrow">All 24 holds</p>
+    <p class="eyebrow">Normal, all 24 holds</p>
     <h2>Every hold works the same way.</h2>
     <ol class="cs-same"><li>Get in position.</li><li>Press 1 (the SEL button) and let go.</li><li>Keep still for 3 seconds, until it beeps.</li></ol>
     <p class="cs-stn"><b>Brace the unit on a rock or tree.</b> Put the brass screw on its back end against it. Shoot every mark from that same spot, and keep the screw there while you roll the unit. Never hold it in the air. Using the <a href="#extender">rod extender</a>? Then its tip goes on the station.</p>
@@ -90,6 +90,24 @@
         <ol class="cs-poses"><li><canvas data-calpose="21" role="img" aria-label="Screen up"></canvas><span>Screen up</span></li><li><canvas data-calpose="22" role="img" aria-label="Screen right"></canvas><span>Screen right</span></li><li><canvas data-calpose="23" role="img" aria-label="Screen down"></canvas><span>Screen down</span></li><li><canvas data-calpose="24" role="img" aria-label="Screen left"></canvas><span>Screen left</span></li></ol></li>
     </ol>
     <p class="cs-save"><b>Save it.</b> The unit asks “Save calibration?” Make sure Yes is lit, then press 1 (SEL). Press 2 (the MENU button) to change it.</p>
+  </div>
+</section>
+
+<section id="precise">
+  <div class="wrap">
+    <p class="eyebrow">Precision, 48 holds</p>
+    <h2>The same moves, twice as finely.</h2>
+    <p class="cs-stn">Precision is <b>Menu &gt; Calibrate &gt; Precision &gt; All sensors</b>. It takes about 12 minutes and is the most accurate. Everything about pressing 1, the station and saving works as it does in Normal. <a href="#precision">Play it in the animation.</a></p>
+    <ol class="cs">
+      <li><h3>1. Slope and flat</h3><p>Holds 1 to 8 are <a href="#all">Normal’s slope and flat</a>, exactly.</p></li>
+      <li><h3>2. Both again, turned 45°</h3><p>Holds 9 to 12: the same slope, starting with the laser halfway between uphill and right.</p>
+        <ol class="cs-poses"><li><canvas data-calpose="p9" role="img" aria-label="Up and right"></canvas><span>Up and right</span></li><li><canvas data-calpose="p10" role="img" aria-label="Down and right"></canvas><span>Down and right</span></li><li><canvas data-calpose="p11" role="img" aria-label="Down and left"></canvas><span>Down and left</span></li><li><canvas data-calpose="p12" role="img" aria-label="Up and left"></canvas><span>Up and left</span></li></ol>
+        <p class="cs-gap">Holds 13 to 16: the same four flat positions, each turned 45° from the first time.</p>
+        <ol class="cs-poses"><li><canvas data-calpose="p13" role="img" aria-label="Screen up"></canvas><span>Screen up</span></li><li><canvas data-calpose="p14" role="img" aria-label="Laser up"></canvas><span>Laser up</span></li><li><canvas data-calpose="p15" role="img" aria-label="Screen down"></canvas><span>Screen down</span></li><li><canvas data-calpose="p16" role="img" aria-label="Laser down"></canvas><span>Laser down</span></li></ol></li>
+      <li><h3>3. Marks A to D, eight holds each</h3><p>Holds 17 to 48. Pick the same four marks as in Normal: level, level 90° around, up high, down low. At each one, roll 45° between holds, brass screw on the station.</p>
+        <ol class="cs-poses"><li><canvas data-calpose="p17" role="img" aria-label="Screen up"></canvas><span>Screen up</span></li><li><canvas data-calpose="p18" role="img" aria-label="Up and right"></canvas><span>Up and right</span></li><li><canvas data-calpose="p19" role="img" aria-label="Screen right"></canvas><span>Screen right</span></li><li><canvas data-calpose="p20" role="img" aria-label="Down and right"></canvas><span>Down and right</span></li><li><canvas data-calpose="p21" role="img" aria-label="Screen down"></canvas><span>Screen down</span></li><li><canvas data-calpose="p22" role="img" aria-label="Down and left"></canvas><span>Down and left</span></li><li><canvas data-calpose="p23" role="img" aria-label="Screen left"></canvas><span>Screen left</span></li><li><canvas data-calpose="p24" role="img" aria-label="Up and left"></canvas><span>Up and left</span></li></ol></li>
+    </ol>
+    <p class="cs-stn">On a TD-2 that has never been calibrated, the first page may still say 24 holds. It still takes all 48.</p>
   </div>
 </section>
 
@@ -123,13 +141,14 @@
       <div><dt>Quality poor</dt><dd>Pick No. Move away from metal and start again.</dd></div>
     </dl>
     <div class="faq">
+      <div><h3>Normal or Precision?</h3><p>Normal for most days. Precision takes twice as long and gives the most accurate result.</p></div>
       <div><h3>Is the screen always up?</h3><p>Only on the slope. After that you turn the unit over on purpose, so its sensors get seen from every side.</p></div>
       <div><h3>What is the slope for?</h3><p>It tilts the unit four different ways. The angle does not have to be exact, and you never measure it.</p></div>
       <div><h3>Which way do I roll it?</h3><p>Either way works, as long as you go a quarter turn each time and keep the dot on the mark.</p></div>
       <div><h3>How do I press 1 with the screen face down?</h3><p>Press 1 first, then lay it on its face. You have 3 seconds, and it only has to be still when they are up.</p></div>
       <div><h3>It says “Disconnect USB”.</h3><p>Unplug the cable. It will not calibrate while plugged in.</p></div>
     </div>
-    <p class="cs-fw">Steps and screens are from TD-2 firmware 1.17.52, Calibrate &gt; Normal &gt; All sensors.</p>
+    <p class="cs-fw">Steps and screens are from TD-2 firmware 1.17.52, Calibrate &gt; Normal and Precision &gt; All sensors.</p>
   </div>
 </section>
 
@@ -147,6 +166,6 @@
     <p>© 2026 Phillip M. Sullivan. TACHEO™ is a trademark of Phillip M. Sullivan. CrossTalk, Topside and CartoTable are names used by Phillip M. Sullivan. BRIC, Cavway, DistoX, Disto, SAP, SexyTopo, Walls, Compass, Survex and Therion belong to their owners. Laying sketches on the survey comes from CaveWhere by Philip Schuchardt.</p>
   </div>
 </footer>
-<script src="assets/calibrate.js?v=06207ff4" defer></script>
+<script src="assets/calibrate.js?v=321b7321" defer></script>
 </body>
 </html>
