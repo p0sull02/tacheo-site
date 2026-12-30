@@ -82,6 +82,18 @@
     return { gross: gross, off: b.off, bundle: b, sub: sub, ship: s ? s.cost : 0, shipTbc: !s, shipInfo: s };
   }
 
+  // Every cart line names its device, so the order email says which unit it is for. Worked out from the id, so
+  // carts saved with older names are renamed too. Ids without ":unit=td3" are the TD-2 versions.
+  var PARTS = { 'custom-name': 'Custom name coupon', 'td-2-bumper': 'Bumper', 'rod-extender': 'Measuring Rod Extender', 'td-2-impact-case': 'Impact Case' };
+  var TD3_ONLY = { 'extended-range': 'Extended Range', 'custom-accent-colours': 'Custom accent colour' };
+  function lineName(id, was) {
+    var td3 = /:unit=td3$/.test(id), parts = String(id).replace(/:unit=td3$/, '').split(':'), base = parts.shift(), extra = parts.join(':');
+    if (PARTS[base]) return PARTS[base] + ', for TD-' + (td3 ? 3 : 2) + (extra ? ': "' + extra + '"' : '');
+    if (TD3_ONLY[base]) return TD3_ONLY[base] + ', for TD-3' + (extra ? ': ' + extra : '');
+    return was;
+  }
+  (function () { var c = load(), ch = false; c.forEach(function (i) { var n = lineName(i.id, i.name); if (n !== i.name) { i.name = n; ch = true; } }); if (ch) save(c); })();
+
   // Shop page: wire the Add to cart buttons.
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button[data-cart]');
@@ -97,7 +109,7 @@
     if (b.dataset.cartText) {
       var inp = document.getElementById(b.dataset.cartText), txt = (inp.value || '').trim().toUpperCase();
       var st = b.closest('.card').querySelector('.rstatus');
-      if (!txt) { if (st) { st.textContent = 'Type the name for the coupon first.'; st.className = 'rstatus bad'; } inp.focus(); return; }
+      if (!txt) { if (st) { st.textContent = 'Type the name for the coupon first.'; st.className = 'rstatus bad'; } var fold = b.closest('.card').querySelector('details'); if (fold) fold.open = true; inp.focus(); return; }
       if (st) st.textContent = '';
       id += ':' + txt; name += ': "' + txt + '"'; inp.value = '';
     }
@@ -108,17 +120,6 @@
       if (club.error) { msg.textContent = club.error; msg.className = 'rstatus bad'; box.focus(); return; }
       if (club.name) { id += ':' + club.name; name += ', back: "' + club.name + '"'; box.value = ''; box.dispatchEvent(new Event('input')); }
     }
-    // Accessories made for both units: the choice goes into the cart line, so it shows on the order. data-unit fixes it.
-    var unit = b.dataset.unit || '';
-    if (b.dataset.cartUnit) {
-      var us = document.getElementById(b.dataset.cartUnit), un = b.closest('.card').querySelector('.rstatus');
-      if (!us.value) { un.textContent = 'Choose TD-2 or TD-3 first.'; un.className = 'rstatus bad'; us.focus(); return; }
-      un.textContent = ''; unit = us.value;
-    }
-    if (unit === 'TD-3') {
-      if (!resOpen) return;
-      id += ':unit=td3'; name += ' (for TD-3, ships with or after the TD-3)';
-    } else if (unit === 'TD-2') name += ' (for TD-2)';
     // The accent colour is picked from a list, one line per colour.
     if (b.dataset.cartPick) {
       var sel = document.getElementById(b.dataset.cartPick), note = b.closest('.card').querySelector('.rstatus');
@@ -127,6 +128,9 @@
     }
     var ok = b.closest('.card') && b.closest('.card').querySelector('.rstatus');
     if (ok) ok.textContent = '';
+    // A card in the TD-3 section: its own cart line, taken only while reservations are open.
+    if (b.dataset.unit === 'TD-3') { if (!resOpen) return; id += ':unit=td3'; }
+    name = lineName(id, name);
     add(id, name, Number(b.dataset.price), b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
     setTimeout(function () { b.textContent = t; }, 1200);
@@ -158,14 +162,8 @@
   (function () { var c = load(), k = c.filter(function (i) { return !isUnit(i.id) || (resOpen && i.id === 'tacheo-td-3'); }); if (k.length !== c.length) save(k); })();
   // The TD-3 calibration jig is reserved in the same window as the TD-3.
   (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return i.id !== 'td-3-cal-jig'; }); if (k.length !== c.length) save(k); })();
-  // TD-3 versions of the accessories are taken only in that window too. Before and after it, TD-2 is the one choice.
+  // TD-3 versions of the accessories are taken only in that window too.
   (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return String(i.id).indexOf(':unit=td3') < 0; }); if (k.length !== c.length) save(k); })();
-  Array.prototype.forEach.call(document.querySelectorAll('select[data-unit-pick]'), function (sel) {
-    if (resOpen) return;
-    var o = sel.querySelector('option[value="TD-3"]');
-    o.disabled = true; o.textContent = resState === 'before' ? 'TD-3: from 1 February' : 'TD-3: reservations closed';
-    sel.value = 'TD-2';
-  });
   // Built-in options saved in a cart with no TD-2 (Extended Range was once sold alone) are dropped.
   (function () { var c = load(), n = JSON.stringify(c); builtIn(c); if (JSON.stringify(c) !== n) save(c); })();
   // "Order a TD1-U": the click above has put it in the cart; show the add-ons box. Its big button opens the list.
