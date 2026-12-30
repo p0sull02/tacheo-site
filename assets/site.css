@@ -497,6 +497,7 @@ main.shop>section.pagehead{padding:48px 0 32px}
 .scale{margin-top:16px}
 .notify>summary{font-size:.8125rem}
 .shopgrid .card .only{margin:0 0 8px;font-size:.875rem}
+.shopgrid .card .only.tileonly{display:none}
 /* phones keep four across: each tile is picture, name, price and button; opening Details gives the card the whole row */
 @media (max-width:720px){
 main.shop .wrap{padding-left:8px;padding-right:8px}
@@ -511,8 +512,9 @@ main.shop .wrap{padding-left:8px;padding-right:8px}
 .shopgrid summary{font-size:.5625rem;letter-spacing:0;text-align:center}
 .shopgrid .buy .btn{font-size:.5625rem;letter-spacing:0;padding:8px 2px;line-height:1.2;gap:0}
 .shopgrid .card .only{font-size:.625rem;line-height:1.2;margin-bottom:4px}
+.shopgrid .card:not(:has(details[open])) .only.tileonly:not([hidden]){display:block}
 .shopgrid .card:not(:has(details[open])) :is(.avail,.price .s,.dims,.cartfield,.rstatus:not(.bad),.v3d-btn,svg.bookback),
-.shopgrid .card:has(.cartfield):not(:has(details[open])) .buy{display:none}
+.shopgrid .card:has(.cartfield):not(:has(details[open]),.lettered) .buy{display:none}
 .shopgrid .card:has(details[open]){grid-column:1/-1;padding:16px}
 .shopgrid .card:has(details[open])>img.mini,.shopgrid .card:has(details[open])>.v3d-pic,.shopgrid .card:has(details[open])>svg{width:100%;max-width:260px;margin-left:auto;margin-right:auto}
 .shopgrid .card:has(details[open]) h3{font-size:1.125rem}
