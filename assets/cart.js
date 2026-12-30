@@ -132,11 +132,8 @@
   // The bumper is $40 (it was $49, and $35 before that): reprice one saved in a cart at an older price.
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.id === 'td-2-bumper' && i.price !== 40) { i.price = 40; ch = true; } }); if (ch) save(c); })();
 
-  // The Impact Case went from $40 to $30: reprice one saved in a cart before that.
-  (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.id === 'td-2-impact-case' && i.price !== 30) { i.price = 30; ch = true; } }); if (ch) save(c); })();
-
-  // The empty Hard Case went from $25 to $30: reprice one saved in a cart before that.
-  (function () { var c = load(), ch = false; c.forEach(function (i) { if (i.id === 'tacheo-hard-case' && i.price !== 30) { i.price = 30; ch = true; } }); if (ch) save(c); })();
+  // The Impact Case is $55 and the empty Hard Case $45 (both were $30): reprice one saved in a cart at an older price.
+  (function () { var P = { 'td-2-impact-case': 55, 'tacheo-hard-case': 45 }, c = load(), ch = false; c.forEach(function (i) { if (P[i.id] && i.price !== P[i.id]) { i.price = P[i.id]; ch = true; } }); if (ch) save(c); })();
 
   // The custom name went from $35 to $25 (its id carries the lettering, "custom-name:TEXT"): reprice one saved before that.
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (/^custom-name(:|$)/.test(i.id) && i.price !== 25) { i.price = 25; ch = true; } }); if (ch) save(c); })();
