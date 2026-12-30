@@ -470,12 +470,10 @@ dialog.v3d::backdrop{background:rgba(10,11,12,.8)}
 main>section:nth-of-type(even):not(.hero):not(.pagehead):not(.homehero){background:#FBFBFA}
 .chip.hot,.hero .tag em{color:var(--orange-ink)}
 .btn{border-radius:6px}
-/* shop: compact listings, four across (two on phones) */
+/* shop: compact listings, four across */
 main.shop>section{padding:48px 0}
 main.shop>section.pagehead{padding:48px 0 32px}
 .shopgrid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px;align-items:start}
-@media (max-width:980px){.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:720px){.shopgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .shopgrid .card{display:flex;flex-direction:column;padding:16px;min-width:0;overflow-wrap:break-word}
 .shopgrid .card>[hidden]{display:none}
 .shopgrid .card[hidden]{display:none}
@@ -499,3 +497,25 @@ main.shop>section.pagehead{padding:48px 0 32px}
 .scale{margin-top:16px}
 .notify>summary{font-size:.8125rem}
 .shopgrid .card .only{margin:0 0 8px;font-size:.875rem}
+/* phones keep four across: each tile is picture, name, price and button; opening Details gives the card the whole row */
+@media (max-width:720px){
+main.shop .wrap{padding-left:8px;padding-right:8px}
+.shopgrid{gap:4px;grid-auto-flow:dense}
+#custom .shopgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shopgrid .card{padding:6px 4px;border-radius:6px}
+.shopgrid .card img.mini{margin-bottom:4px}
+.shopgrid h3{font-size:.75rem;line-height:1.15;margin-bottom:4px}
+.shopgrid .price{margin:0 0 4px}
+.shopgrid .price .n{font-size:1rem}
+.shopgrid details{margin-top:auto;padding-top:4px}
+.shopgrid summary{font-size:.5625rem;letter-spacing:0;text-align:center}
+.shopgrid .buy .btn{font-size:.5625rem;letter-spacing:0;padding:8px 2px;line-height:1.2;gap:0}
+.shopgrid .card .only{font-size:.625rem;line-height:1.2;margin-bottom:4px}
+.shopgrid .card:not(:has(details[open])) :is(.avail,.price .s,.dims,.cartfield,.rstatus:not(.bad),.v3d-btn,svg.bookback),
+.shopgrid .card:has(.cartfield):not(:has(details[open])) .buy{display:none}
+.shopgrid .card:has(details[open]){grid-column:1/-1;padding:16px}
+.shopgrid .card:has(details[open])>img.mini,.shopgrid .card:has(details[open])>.v3d-pic,.shopgrid .card:has(details[open])>svg{width:100%;max-width:260px;margin-left:auto;margin-right:auto}
+.shopgrid .card:has(details[open]) h3{font-size:1.125rem}
+.shopgrid .card:has(details[open]) .price .n{font-size:1.75rem}
+.shopgrid .card:has(details[open]) :is(summary,.buy .btn){font-size:.75rem}
+}
