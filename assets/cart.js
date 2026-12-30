@@ -108,6 +108,17 @@
       if (club.error) { msg.textContent = club.error; msg.className = 'rstatus bad'; box.focus(); return; }
       if (club.name) { id += ':' + club.name; name += ', back: "' + club.name + '"'; box.value = ''; box.dispatchEvent(new Event('input')); }
     }
+    // Accessories made for both units: the choice goes into the cart line, so it shows on the order. data-unit fixes it.
+    var unit = b.dataset.unit || '';
+    if (b.dataset.cartUnit) {
+      var us = document.getElementById(b.dataset.cartUnit), un = b.closest('.card').querySelector('.rstatus');
+      if (!us.value) { un.textContent = 'Choose TD-2 or TD-3 first.'; un.className = 'rstatus bad'; us.focus(); return; }
+      un.textContent = ''; unit = us.value;
+    }
+    if (unit === 'TD-3') {
+      if (!resOpen) return;
+      id += ':unit=td3'; name += ' (for TD-3, ships with or after the TD-3)';
+    } else if (unit === 'TD-2') name += ' (for TD-2)';
     // The accent colour is picked from a list, one line per colour.
     if (b.dataset.cartPick) {
       var sel = document.getElementById(b.dataset.cartPick), note = b.closest('.card').querySelector('.rstatus');
@@ -147,6 +158,14 @@
   (function () { var c = load(), k = c.filter(function (i) { return !isUnit(i.id) || (resOpen && i.id === 'tacheo-td-3'); }); if (k.length !== c.length) save(k); })();
   // The TD-3 calibration jig is reserved in the same window as the TD-3.
   (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return i.id !== 'td-3-cal-jig'; }); if (k.length !== c.length) save(k); })();
+  // TD-3 versions of the accessories are taken only in that window too. Before and after it, TD-2 is the one choice.
+  (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return String(i.id).indexOf(':unit=td3') < 0; }); if (k.length !== c.length) save(k); })();
+  Array.prototype.forEach.call(document.querySelectorAll('select[data-unit-pick]'), function (sel) {
+    if (resOpen) return;
+    var o = sel.querySelector('option[value="TD-3"]');
+    o.disabled = true; o.textContent = resState === 'before' ? 'TD-3: from 1 February' : 'TD-3: reservations closed';
+    sel.value = 'TD-2';
+  });
   // Built-in options saved in a cart with no TD-2 (Extended Range was once sold alone) are dropped.
   (function () { var c = load(), n = JSON.stringify(c); builtIn(c); if (JSON.stringify(c) !== n) save(c); })();
   // "Order a TD1-U": the click above has put it in the cart; show the add-ons box. Its big button opens the list.
