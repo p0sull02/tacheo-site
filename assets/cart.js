@@ -87,6 +87,12 @@
     var b = ev.target.closest && ev.target.closest('button[data-cart]');
     if (!b) return;
     var id = b.dataset.cart, name = b.dataset.name;
+    // Built-in options need the instrument in the cart first; say so instead of dropping them without a word.
+    if (BUILT_IN.indexOf(id) >= 0 && !load().some(function (i) { return isUnit(i.id); })) {
+      var warn = b.closest('.card').querySelector('.rstatus');
+      if (warn) { warn.textContent = 'Reserve a TD-3 first.'; warn.className = 'rstatus bad'; }
+      return;
+    }
     // Items that need lettering (the name coupon): the text goes into the cart line, one line per name.
     if (b.dataset.cartText) {
       var inp = document.getElementById(b.dataset.cartText), txt = (inp.value || '').trim().toUpperCase();
@@ -108,6 +114,8 @@
       if (!sel.value) { note.textContent = 'Choose a colour first.'; note.className = 'rstatus bad'; sel.focus(); return; }
       note.textContent = ''; id += ':' + sel.value; name += ': ' + sel.value; sel.value = '';
     }
+    var ok = b.closest('.card') && b.closest('.card').querySelector('.rstatus');
+    if (ok) ok.textContent = '';
     add(id, name, Number(b.dataset.price), b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
     setTimeout(function () { b.textContent = t; }, 1200);

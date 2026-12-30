@@ -470,3 +470,31 @@ dialog.v3d::backdrop{background:rgba(10,11,12,.8)}
 main>section:nth-of-type(even):not(.hero):not(.pagehead):not(.homehero){background:#FBFBFA}
 .chip.hot,.hero .tag em{color:var(--orange-ink)}
 .btn{border-radius:6px}
+/* shop: compact listings, four across (two on phones) */
+main.shop>section{padding:48px 0}
+main.shop>section.pagehead{padding:48px 0 32px}
+.shopgrid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px;align-items:start}
+@media (max-width:980px){.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){.shopgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.shopgrid .card{display:flex;flex-direction:column;padding:16px;min-width:0;overflow-wrap:break-word}
+.shopgrid .card>[hidden]{display:none}
+.shopgrid .card[hidden]{display:none}
+.shopgrid h3{font-size:1.125rem;line-height:1.2}
+.shopgrid .card .avail{align-self:flex-start;border-radius:8px;padding:3px 8px;letter-spacing:.08em}
+.shopgrid .price{flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 8px}
+.shopgrid .price .n{font-size:1.75rem}
+.shopgrid .price .s{font-size:.6875rem}
+.shopgrid .cartfield{margin:0 0 8px}
+.shopgrid .buy{margin:4px 0 0}
+.shopgrid .buy .btn{width:100%;justify-content:center;text-align:center;padding:12px 8px}
+.shopgrid .rstatus:empty{display:none}
+.shopgrid details{margin-top:12px}
+.shopgrid summary,.scale summary,.notify>summary{cursor:pointer;font-family:var(--mono);font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue2)}
+.shopgrid details p{font-size:.875rem;margin:8px 0 0}
+.shopgrid .card:has(details.wide[open]){grid-column:1/-1}
+.shopgrid .card:has(details.wide[open])>img.mini,.shopgrid .card:has(details.wide[open])>.v3d-pic{display:none}
+.jigbody{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:start}
+@media (max-width:720px){.jigbody{grid-template-columns:1fr;gap:8px}}
+.shopnote{font-size:.9375rem;max-width:760px;margin-top:8px}
+.scale{margin-top:16px}
+.notify>summary{font-size:.8125rem}
