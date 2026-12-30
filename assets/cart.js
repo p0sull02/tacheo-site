@@ -140,6 +140,8 @@
   });
   // The TD-2 run is sold out, and a TD-3 can be ordered only while reservations are open: drop any other unit from a saved cart.
   (function () { var c = load(), k = c.filter(function (i) { return !isUnit(i.id) || (resOpen && i.id === 'tacheo-td-3'); }); if (k.length !== c.length) save(k); })();
+  // The TD-3 calibration jig is reserved in the same window as the TD-3.
+  (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return i.id !== 'td-3-cal-jig'; }); if (k.length !== c.length) save(k); })();
   // Built-in options saved in a cart with no TD-2 (Extended Range was once sold alone) are dropped.
   (function () { var c = load(), n = JSON.stringify(c); builtIn(c); if (JSON.stringify(c) !== n) save(c); })();
   // "Order a TD1-U": the click above has put it in the cart; show the add-ons box. Its big button opens the list.
