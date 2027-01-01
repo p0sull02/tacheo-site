@@ -108,27 +108,17 @@
   function showCaseFields(card) {
     var mat = card.querySelector('select[id^=case-mat-]'), art = card.querySelector('select[id^=case-art-]'); if (!mat || !art) return;
     var petg = mat.value === 'PETG', look = card.querySelector('select[id^=case-look-]');
-    card.querySelector('[data-for=PETG]').hidden = !petg;
-    card.querySelectorAll('.looks button').forEach(function (b) { b.setAttribute('aria-pressed', String(petg && b.dataset.look === look.value)); });
-    var head = card.querySelector('.looks p'); if (head) head.textContent = petg ? 'PETG look: ' + look.value : look.options.length + ' PETG looks';
+    var only = card.querySelector('[data-for=PETG]'); if (only) only.hidden = !petg;
     ['lettering', 'icon'].forEach(function (k) { card.querySelectorAll('[data-for=' + k + ']').forEach(function (el) { el.hidden = art.value.indexOf(k) < 0; }); });
-    // The picture follows the picked PETG look; PC comes in the standard look (04) only.
-    var pic = card.querySelector('img[data-3d]'), src = petg && look.options[look.selectedIndex].dataset.pic !== '04' ? 'assets/img/cases/' + look.options[look.selectedIndex].dataset.pic + '.webp' : pic && pic.dataset.std;
-    if (pic && pic.getAttribute('src') !== src) pic.setAttribute('src', src);
+    // The TD-3 card's picture follows its look list; the standard look card shows the TD-2 inside when the Impact Case is picked.
+    var note = card.querySelector('[data-for=td3]'); if (note) note.hidden = !(mat.value && mat.options[mat.selectedIndex].dataset.td3);
+    var pic = card.querySelector('img[data-std]'); if (!pic) return;
+    var n = look && look.options[look.selectedIndex].dataset.pic, src = pic.dataset.std;
+    if (petg && n && n !== '04') src = 'assets/img/cases/' + n + '.webp';
+    if (pic.dataset.unit && mat.value && mat.options[mat.selectedIndex].dataset.id === 'td-2-impact-case') src = pic.dataset.unit;
+    if (pic.getAttribute('src') !== src) pic.setAttribute('src', src);
+    if (pic.dataset.unit) pic.setAttribute('data-3d', src === pic.dataset.unit ? 'impact-case' : 'hard-case');
   }
-  // Every PETG look as a small picture on the card, so the choice shows without opening a list. A tap picks PETG in that look.
-  [].forEach.call(document.querySelectorAll('select[id^=case-look-]'), function (look) {
-    var card = look.closest('.card'), mat = card.querySelector('select[id^=case-mat-]'), img = card.querySelector('img[data-3d]'); if (!mat || !img) return;
-    var box = document.createElement('div'); box.className = 'looks';
-    var head = box.appendChild(document.createElement('p')); head.textContent = look.options.length + ' PETG looks';
-    [].forEach.call(look.options, function (o) {
-      var b = box.appendChild(document.createElement('button')); b.type = 'button'; b.title = o.value; b.dataset.look = o.value;
-      b.setAttribute('aria-label', o.value); b.setAttribute('aria-pressed', 'false');
-      var pic = b.appendChild(document.createElement('img')); pic.src = 'assets/img/cases/t/' + o.dataset.pic + '.webp'; pic.alt = ''; pic.loading = 'lazy'; pic.width = 120; pic.height = 90;
-      b.addEventListener('click', function () { mat.value = 'PETG'; look.value = o.value; showCaseFields(card); });
-    });
-    (img.closest('.v3d-pic') || img).insertAdjacentElement('afterend', box);
-  });
   document.addEventListener('change', function (ev) {
     var card = /^case-(mat|art|look)-/.test(ev.target.id) && ev.target.closest('.card'); if (card) showCaseFields(card);
   });
@@ -137,7 +127,7 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button[data-cart]');
     if (!b) return;
-    var id = b.dataset.cart, name = b.dataset.name, price = Number(b.dataset.price);
+    var td3 = false, id = b.dataset.cart, name = b.dataset.name, price = Number(b.dataset.price);
     // Built-in options need the instrument in the cart first; say so instead of dropping them without a word.
     if (BUILT_IN.indexOf(id) >= 0 && !load().some(function (i) { return isUnit(i.id); })) {
       var warn = b.closest('.card').querySelector('.rstatus');
@@ -163,11 +153,12 @@
     if (b.dataset.cartPick) {
       var sel = document.getElementById(b.dataset.cartPick), note = b.closest('.card').querySelector('.rstatus');
       if (!sel.value) { note.textContent = 'Choose ' + (/mat/.test(sel.id) ? 'a material' : 'a colour') + ' first.'; note.className = 'rstatus bad'; var fd = sel.closest('details') || b.closest('.card').querySelector('details'); if (fd) fd.open = true; sel.focus(); return; }
+      var opt = sel.options[sel.selectedIndex]; td3 = !!opt.dataset.td3; if (opt.dataset.id) { id = opt.dataset.id; name = opt.dataset.name; }   // a look card: empty or Impact Case
       note.textContent = ''; price = Number(sel.options[sel.selectedIndex].dataset.price || price); id += ':' + sel.value; name += ': ' + sel.value; if (!b.dataset.cartCase) sel.value = '';
     }
     // Hard cases: PETG comes in a choice of looks, and either material can carry the buyer's own lettering or icon.
     if (b.dataset.cartCase) {
-      var d = b.dataset.cartCase, look = document.getElementById('case-look-' + d), art = document.getElementById('case-art-' + d);
+      var d = b.dataset.cartCase, look = document.getElementById('case-look-' + d) || { value: b.dataset.look }, art = document.getElementById('case-art-' + d);
       var card = b.closest('.card'), warn2 = card.querySelector('.rstatus'), petg = /:PETG$/.test(id);
       var field = function (k) { return document.getElementById('case-' + k + '-' + d); };
       var clean = function (k) { return field(k).value.replace(/[:"]/g, '').trim(); };
@@ -185,6 +176,7 @@
     if (ok) ok.textContent = '';
     // A card in the TD-3 section: its own cart line, taken only while reservations are open.
     if (b.dataset.unit === 'TD-3') { if (!resOpen) return; id += ':unit=td3'; }
+    else if (td3) id += ':unit=td3';   // a TD-3 Impact Case, orderable now, ships with the TD-3
     name = lineName(id, name);
     add(id, name, price, b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
@@ -218,7 +210,7 @@
   // The TD-3 calibration jig is reserved in the same window as the TD-3.
   (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return i.id !== 'td-3-cal-jig'; }); if (k.length !== c.length) save(k); })();
   // TD-3 versions of the accessories are taken only in that window too.
-  (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return String(i.id).indexOf(':unit=td3') < 0; }); if (k.length !== c.length) save(k); })();
+  (function () { if (resOpen) return; var c = load(), k = c.filter(function (i) { return String(i.id).indexOf(':unit=td3') < 0 || /^td-2-impact-case:/.test(i.id); }); if (k.length !== c.length) save(k); })();
   // Built-in options saved in a cart with no TD-2 (Extended Range was once sold alone) are dropped.
   (function () { var c = load(), n = JSON.stringify(c); builtIn(c); if (JSON.stringify(c) !== n) save(c); })();
   // "Order a TD1-U": the click above has put it in the cart; show the add-ons box. Its big button opens the list.

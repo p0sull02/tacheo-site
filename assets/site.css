@@ -522,9 +522,3 @@ main.shop .wrap{padding-left:8px;padding-right:8px}
 .shopgrid .card:has(details[open]) .price .n{font-size:1.75rem}
 .shopgrid .card:has(details[open]) :is(summary,.buy .btn){font-size:.75rem}
 }
-.shopgrid .card .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px;margin:8px 0}
-.shopgrid .card .looks p{grid-column:1/-1;margin:0;font:600 .6875rem/1.4 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
-.shopgrid .card .looks button{padding:0;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;line-height:0}
-.shopgrid .card .looks button[aria-pressed=true]{border:2px solid #ff671f}
-.shopgrid .card .looks img{width:100%;height:auto;margin:0;border-radius:3px}
-@media (max-width:600px){.shopgrid .card .looks{grid-template-columns:repeat(4,1fr);gap:2px;margin:4px 0}.shopgrid .card .looks p{font-size:.5625rem;letter-spacing:0}}
