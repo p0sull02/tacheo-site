@@ -152,7 +152,7 @@
       var d = b.dataset.cartCase, look = document.getElementById('case-look-' + d), art = document.getElementById('case-art-' + d);
       var word = document.getElementById('case-text-' + d), warn2 = b.closest('.card').querySelector('.rstatus');
       var petg = /:PETG$/.test(id), text = word.value.replace(/[:"]/g, '').trim();
-      var ask = petg && !look.value ? [look, 'Choose a PETG look first.'] : art.value && !text ? [word, art.value === 'icon' ? 'Say what the icon is first.' : 'Type your lettering first.'] : null;
+      var ask = art.value && !text ? [word, art.value === 'icon' ? 'Say what the icon is first.' : 'Type your lettering first.'] : null;
       if (ask) { warn2.textContent = ask[1]; warn2.className = 'rstatus bad'; b.closest('.card').querySelector('details').open = true; ask[0].focus(); return; }
       if (petg) { id += ', ' + look.value; name += ', ' + look.value; }
       if (art.value) { var extra = ', lid ' + art.value + ' "' + text.toUpperCase() + '"'; id += extra; name += extra; price += ART_PRICE; word.value = ''; art.value = ''; showCaseFields(b.closest('.card')); }
