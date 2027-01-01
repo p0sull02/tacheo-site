@@ -104,7 +104,7 @@
   (function () { var c = load(), ch = false; c.forEach(function (i) { var n = lineName(i.id, i.name); if (n !== i.name) { i.name = n; ch = true; } }); if (ch) save(c); })();
 
   // A case card shows the look list for PETG only, and the text box only for the buyer's own lid art.
-  var ART_PRICE = 25;
+  var ART_PRICE = 10;
   function showCaseFields(card) {
     var mat = card.querySelector('select[id^=case-mat-]'), art = card.querySelector('select[id^=case-art-]'); if (!mat || !art) return;
     var petg = mat.value === 'PETG', look = card.querySelector('select[id^=case-look-]');
@@ -196,6 +196,12 @@
 
   // The Impact Case is $55 and the empty Hard Case $45 (both were $30): reprice one saved in a cart at an older price.
   (function () { var P = { 'td-2-impact-case': 55, 'tacheo-hard-case': 45 }, c = load(), ch = false; c.forEach(function (i) { if (P[i.id] && i.price !== P[i.id]) { i.price = P[i.id]; ch = true; } }); if (ch) save(c); })();
+
+  // Own lid art went from $25 to $10: reprice a case saved with it. The case's own price comes from its version and material.
+  (function () { var c = load(), ch = false; c.forEach(function (i) {
+    if (!/, lid (lettering|icon) "/.test(i.id)) return;
+    var pc = /^[^:]+:PC,/.test(i.id), p = (/^td-2-impact-case:/.test(i.id) ? (pc ? 55 : 35) : (pc ? 45 : 25)) + ART_PRICE;
+    if (i.price !== p) { i.price = p; ch = true; } }); if (ch) save(c); })();
 
   // The custom name went from $35 to $25 (its id carries the lettering, "custom-name:TEXT"): reprice one saved before that.
   (function () { var c = load(), ch = false; c.forEach(function (i) { if (/^custom-name(:|$)/.test(i.id) && i.price !== 25) { i.price = 25; ch = true; } }); if (ch) save(c); })();
