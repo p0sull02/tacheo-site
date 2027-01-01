@@ -107,12 +107,15 @@
   var ART_PRICE = 25;
   function showCaseFields(card) {
     var mat = card.querySelector('select[id^=case-mat-]'), art = card.querySelector('select[id^=case-art-]'); if (!mat || !art) return;
-    card.querySelector('[data-for=PETG]').hidden = mat.value !== 'PETG';
-    var box = card.querySelector('[data-for=art]'); box.hidden = !art.value;
-    box.querySelector('span').textContent = art.value === 'icon' ? 'Describe your icon' : 'Lettering';
+    var petg = mat.value === 'PETG', look = card.querySelector('select[id^=case-look-]');
+    card.querySelector('[data-for=PETG]').hidden = !petg;
+    ['lettering', 'icon'].forEach(function (k) { card.querySelectorAll('[data-for=' + k + ']').forEach(function (el) { el.hidden = art.value.indexOf(k) < 0; }); });
+    // The picture follows the picked PETG look; PC comes in the standard look (04) only.
+    var pic = card.querySelector('img[data-3d]'), src = 'assets/img/cases/' + (petg ? look.options[look.selectedIndex].dataset.pic : '04') + '.webp';
+    if (pic && pic.getAttribute('src') !== src) pic.setAttribute('src', src);
   }
   document.addEventListener('change', function (ev) {
-    var card = /^case-(mat|art)-/.test(ev.target.id) && ev.target.closest('.card'); if (card) showCaseFields(card);
+    var card = /^case-(mat|art|look)-/.test(ev.target.id) && ev.target.closest('.card'); if (card) showCaseFields(card);
   });
 
   // Shop page: wire the Add to cart buttons.
@@ -150,12 +153,17 @@
     // Hard cases: PETG comes in a choice of looks, and either material can carry the buyer's own lettering or icon.
     if (b.dataset.cartCase) {
       var d = b.dataset.cartCase, look = document.getElementById('case-look-' + d), art = document.getElementById('case-art-' + d);
-      var word = document.getElementById('case-text-' + d), warn2 = b.closest('.card').querySelector('.rstatus');
-      var petg = /:PETG$/.test(id), text = word.value.replace(/[:"]/g, '').trim();
-      var ask = art.value && !text ? [word, art.value === 'icon' ? 'Say what the icon is first.' : 'Type your lettering first.'] : null;
-      if (ask) { warn2.textContent = ask[1]; warn2.className = 'rstatus bad'; b.closest('.card').querySelector('details').open = true; ask[0].focus(); return; }
+      var card = b.closest('.card'), warn2 = card.querySelector('.rstatus'), petg = /:PETG$/.test(id);
+      var field = function (k) { return document.getElementById('case-' + k + '-' + d); };
+      var clean = function (k) { return field(k).value.replace(/[:"]/g, '').trim(); };
+      var words = [clean('text'), clean('text2')].filter(Boolean).join(' / ').toUpperCase(), icon = clean('icon').toUpperCase();
+      var ask = /lettering/.test(art.value) && !words ? ['text', 'Type your lettering first.'] : /icon/.test(art.value) && !icon ? ['icon', 'Say what the icon is first.'] : null;
+      if (ask) { warn2.textContent = ask[1]; warn2.className = 'rstatus bad'; card.querySelector('details').open = true; field(ask[0]).focus(); return; }
       if (petg) { id += ', ' + look.value; name += ', ' + look.value; }
-      if (art.value) { var extra = ', lid ' + art.value + ' "' + text.toUpperCase() + '"'; id += extra; name += extra; price += ART_PRICE; word.value = ''; art.value = ''; showCaseFields(b.closest('.card')); }
+      if (art.value) {
+        var extra = ', lid ' + [/lettering/.test(art.value) ? 'lettering "' + words + '"' : '', /icon/.test(art.value) ? 'icon "' + icon + '"' : ''].filter(Boolean).join(' + ');
+        id += extra; name += extra; price += ART_PRICE; field('text').value = field('text2').value = field('icon').value = ''; art.value = '';
+      }
       document.getElementById('case-mat-' + d).value = ''; look.value = 'Survey Line White'; showCaseFields(b.closest('.card'));
     }
     var ok = b.closest('.card') && b.closest('.card').querySelector('.rstatus');
