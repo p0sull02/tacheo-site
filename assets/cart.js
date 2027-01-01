@@ -118,7 +118,7 @@
     if (petg && n && n !== '04') src = 'assets/img/cases/' + n + '.webp';
     if (pic.dataset.unit && mat.value && mat.options[mat.selectedIndex].dataset.id === 'td-2-impact-case') src = pic.dataset.unit;
     if (pic.getAttribute('src') !== src) pic.setAttribute('src', src);
-    if (pic.dataset.unit) pic.setAttribute('data-3d', src === pic.dataset.unit ? 'impact-case' : 'hard-case');
+    if (pic.dataset.unit && pic.hasAttribute('data-3d')) pic.setAttribute('data-3d', src === pic.dataset.unit ? 'impact-case' : 'hard-case');
   }
   document.addEventListener('change', function (ev) {
     var card = /^case-(mat|art|look)-/.test(ev.target.id) && ev.target.closest('.card'); if (card) showCaseFields(card);
