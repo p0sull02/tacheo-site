@@ -109,11 +109,26 @@
     var mat = card.querySelector('select[id^=case-mat-]'), art = card.querySelector('select[id^=case-art-]'); if (!mat || !art) return;
     var petg = mat.value === 'PETG', look = card.querySelector('select[id^=case-look-]');
     card.querySelector('[data-for=PETG]').hidden = !petg;
+    card.querySelectorAll('.looks button').forEach(function (b) { b.setAttribute('aria-pressed', String(petg && b.dataset.look === look.value)); });
+    var head = card.querySelector('.looks p'); if (head) head.textContent = petg ? 'PETG look: ' + look.value : look.options.length + ' PETG looks';
     ['lettering', 'icon'].forEach(function (k) { card.querySelectorAll('[data-for=' + k + ']').forEach(function (el) { el.hidden = art.value.indexOf(k) < 0; }); });
     // The picture follows the picked PETG look; PC comes in the standard look (04) only.
     var pic = card.querySelector('img[data-3d]'), src = petg && look.options[look.selectedIndex].dataset.pic !== '04' ? 'assets/img/cases/' + look.options[look.selectedIndex].dataset.pic + '.webp' : pic && pic.dataset.std;
     if (pic && pic.getAttribute('src') !== src) pic.setAttribute('src', src);
   }
+  // Every PETG look as a small picture on the card, so the choice shows without opening a list. A tap picks PETG in that look.
+  [].forEach.call(document.querySelectorAll('select[id^=case-look-]'), function (look) {
+    var card = look.closest('.card'), mat = card.querySelector('select[id^=case-mat-]'), img = card.querySelector('img[data-3d]'); if (!mat || !img) return;
+    var box = document.createElement('div'); box.className = 'looks';
+    var head = box.appendChild(document.createElement('p')); head.textContent = look.options.length + ' PETG looks';
+    [].forEach.call(look.options, function (o) {
+      var b = box.appendChild(document.createElement('button')); b.type = 'button'; b.title = o.value; b.dataset.look = o.value;
+      b.setAttribute('aria-label', o.value); b.setAttribute('aria-pressed', 'false');
+      var pic = b.appendChild(document.createElement('img')); pic.src = 'assets/img/cases/t/' + o.dataset.pic + '.webp'; pic.alt = ''; pic.loading = 'lazy'; pic.width = 120; pic.height = 90;
+      b.addEventListener('click', function () { mat.value = 'PETG'; look.value = o.value; showCaseFields(card); });
+    });
+    (img.closest('.v3d-pic') || img).insertAdjacentElement('afterend', box);
+  });
   document.addEventListener('change', function (ev) {
     var card = /^case-(mat|art|look)-/.test(ev.target.id) && ev.target.closest('.card'); if (card) showCaseFields(card);
   });
