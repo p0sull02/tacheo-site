@@ -476,6 +476,7 @@ main.shop>section.pagehead{padding:48px 0 32px}
 .shopgrid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px;align-items:start}
 .shopgrid .card{display:flex;flex-direction:column;padding:16px;min-width:0;overflow-wrap:break-word}
 .shopgrid .card>[hidden]{display:none}
+.shopgrid .card .caseopts [hidden],.shopgrid .card .caseopts[hidden]{display:none}
 .shopgrid .card[hidden]{display:none}
 .shopgrid h3{font-size:1.125rem;line-height:1.2}
 .shopgrid .card .avail{align-self:flex-start;border-radius:8px;padding:3px 8px;letter-spacing:.08em}

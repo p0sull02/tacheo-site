@@ -75,11 +75,18 @@
     var sets = Math.floor(minis / q), each = minis ? cost / minis : 0;
     return { sets: sets, off: Math.max(0, Math.round(sets * (q * each - p))), minis: minis, note: 'Mini bundle, ' + q + ' for ' + money(p) + ' x ' + sets };
   }
+  // The custom name coupon's price covers the case too: one case's lid art is free for each coupon in the cart.
+  function covered(c) {
+    var names = 0, arts = 0;
+    c.forEach(function (i) { if (/^custom-name(:|$)/.test(i.id)) names += i.qty; else if (/, lid (lettering|icon) "/.test(i.id)) arts += i.qty; });
+    var n = Math.min(names, arts);
+    return { off: n * ART_PRICE, note: 'Case lid art included with custom name x ' + n };
+  }
   function totals(c, zip, country) {
     var gross = c.reduce(function (a, i) { return a + i.price * i.qty; }, 0);
-    var b = bundle(c), sub = gross - b.off;
+    var b = bundle(c), v = covered(c), off = b.off + v.off, note = [b.off ? b.note : '', v.off ? v.note : ''].filter(Boolean).join('; '), sub = gross - off;
     var s = shipping(c, zip, country);
-    return { gross: gross, off: b.off, bundle: b, sub: sub, ship: s ? s.cost : 0, shipTbc: !s, shipInfo: s };
+    return { gross: gross, off: off, note: note, bundle: b, sub: sub, ship: s ? s.cost : 0, shipTbc: !s, shipInfo: s };
   }
 
   // Every cart line names its device, so the order email says which unit it is for. Worked out from the id, so
@@ -88,17 +95,34 @@
   var TD3_ONLY = { 'extended-range': 'Extended Range', 'custom-accent-colours': 'Custom accent colour' };
   function lineName(id, was) {
     var td3 = /:unit=td3$/.test(id), parts = String(id).replace(/:unit=td3$/, '').split(':'), base = parts.shift(), extra = parts.join(':');
+    if (base === 'td-2-impact-case') return PARTS[base] + ', for TD-' + (td3 ? 3 : 2) + ', ' + (extra || 'PC');   // the material; older carts had PC only
+    if (base === 'tacheo-hard-case') return 'Tacheo Hard Case (empty, no insert), ' + (extra || 'PC');
     if (PARTS[base]) return PARTS[base] + ', for TD-' + (td3 ? 3 : 2) + (extra ? ': "' + extra + '"' : '');
     if (TD3_ONLY[base]) return TD3_ONLY[base] + ', for TD-3' + (extra ? ': ' + extra : '');
     return was;
   }
   (function () { var c = load(), ch = false; c.forEach(function (i) { var n = lineName(i.id, i.name); if (n !== i.name) { i.name = n; ch = true; } }); if (ch) save(c); })();
 
+  // A case card shows the look list for PETG only, and the text box only for the buyer's own lid art.
+  var ART_PRICE = 25;
+  function showCaseFields(card) {
+    var mat = card.querySelector('select[id^=case-mat-]'), art = card.querySelector('select[id^=case-art-]'); if (!mat || !art) return;
+    var petg = mat.value === 'PETG', look = card.querySelector('select[id^=case-look-]');
+    card.querySelector('[data-for=PETG]').hidden = !petg;
+    ['lettering', 'icon'].forEach(function (k) { card.querySelectorAll('[data-for=' + k + ']').forEach(function (el) { el.hidden = art.value.indexOf(k) < 0; }); });
+    // The picture follows the picked PETG look; PC comes in the standard look (04) only.
+    var pic = card.querySelector('img[data-3d]'), src = petg && look.options[look.selectedIndex].dataset.pic !== '04' ? 'assets/img/cases/' + look.options[look.selectedIndex].dataset.pic + '.webp' : pic && pic.dataset.std;
+    if (pic && pic.getAttribute('src') !== src) pic.setAttribute('src', src);
+  }
+  document.addEventListener('change', function (ev) {
+    var card = /^case-(mat|art|look)-/.test(ev.target.id) && ev.target.closest('.card'); if (card) showCaseFields(card);
+  });
+
   // Shop page: wire the Add to cart buttons.
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button[data-cart]');
     if (!b) return;
-    var id = b.dataset.cart, name = b.dataset.name;
+    var id = b.dataset.cart, name = b.dataset.name, price = Number(b.dataset.price);
     // Built-in options need the instrument in the cart first; say so instead of dropping them without a word.
     if (BUILT_IN.indexOf(id) >= 0 && !load().some(function (i) { return isUnit(i.id); })) {
       var warn = b.closest('.card').querySelector('.rstatus');
@@ -120,26 +144,41 @@
       if (club.error) { msg.textContent = club.error; msg.className = 'rstatus bad'; box.focus(); return; }
       if (club.name) { id += ':' + club.name; name += ', back: "' + club.name + '"'; box.value = ''; box.dispatchEvent(new Event('input')); }
     }
-    // The accent colour is picked from a list, one line per colour.
+    // An option picked from a list (accent colour, case material), one line per choice. An option can carry its own price.
     if (b.dataset.cartPick) {
       var sel = document.getElementById(b.dataset.cartPick), note = b.closest('.card').querySelector('.rstatus');
-      if (!sel.value) { note.textContent = 'Choose a colour first.'; note.className = 'rstatus bad'; sel.focus(); return; }
-      note.textContent = ''; id += ':' + sel.value; name += ': ' + sel.value; sel.value = '';
+      if (!sel.value) { note.textContent = 'Choose ' + (/mat/.test(sel.id) ? 'a material' : 'a colour') + ' first.'; note.className = 'rstatus bad'; var fd = sel.closest('details') || b.closest('.card').querySelector('details'); if (fd) fd.open = true; sel.focus(); return; }
+      note.textContent = ''; price = Number(sel.options[sel.selectedIndex].dataset.price || price); id += ':' + sel.value; name += ': ' + sel.value; if (!b.dataset.cartCase) sel.value = '';
+    }
+    // Hard cases: PETG comes in a choice of looks, and either material can carry the buyer's own lettering or icon.
+    if (b.dataset.cartCase) {
+      var d = b.dataset.cartCase, look = document.getElementById('case-look-' + d), art = document.getElementById('case-art-' + d);
+      var card = b.closest('.card'), warn2 = card.querySelector('.rstatus'), petg = /:PETG$/.test(id);
+      var field = function (k) { return document.getElementById('case-' + k + '-' + d); };
+      var clean = function (k) { return field(k).value.replace(/[:"]/g, '').trim(); };
+      var words = [clean('text'), clean('text2')].filter(Boolean).join(' / ').toUpperCase(), icon = clean('icon').toUpperCase();
+      var ask = /lettering/.test(art.value) && !words ? ['text', 'Type your lettering first.'] : /icon/.test(art.value) && !icon ? ['icon', 'Say what the icon is first.'] : null;
+      if (ask) { warn2.textContent = ask[1]; warn2.className = 'rstatus bad'; card.querySelector('details').open = true; field(ask[0]).focus(); return; }
+      if (petg) { id += ', ' + look.value; name += ', ' + look.value; }
+      if (art.value) {
+        var extra = ', lid ' + [/lettering/.test(art.value) ? 'lettering "' + words + '"' : '', /icon/.test(art.value) ? 'icon "' + icon + '"' : ''].filter(Boolean).join(' + ');
+        id += extra; name += extra; price += ART_PRICE; field('text').value = field('text2').value = field('icon').value = ''; art.value = '';
+      }
+      document.getElementById('case-mat-' + d).value = ''; look.value = 'Survey Line White'; showCaseFields(b.closest('.card'));
     }
     var ok = b.closest('.card') && b.closest('.card').querySelector('.rstatus');
     if (ok) ok.textContent = '';
     // A card in the TD-3 section: its own cart line, taken only while reservations are open.
     if (b.dataset.unit === 'TD-3') { if (!resOpen) return; id += ':unit=td3'; }
     name = lineName(id, name);
-    add(id, name, Number(b.dataset.price), b.dataset.mini === '1');
+    add(id, name, price, b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
     setTimeout(function () { b.textContent = t; }, 1200);
   });
 
   // Items taken off the shop for now (out of stock): drop them from carts saved earlier. Empty the list to bring them back.
   var OUT = ['impact-case', 'tacheo-td1-u'];
-  // PETG cases are held until their pictures are in.
-  (function () { var c = load(), k = c.filter(function (i) { return OUT.indexOf(i.id) < 0 && String(i.id).indexOf(':PETG') < 0; }); if (k.length !== c.length) save(k); })();
+  (function () { var c = load(), k = c.filter(function (i) { return OUT.indexOf(i.id) < 0; }); if (k.length !== c.length) save(k); })();
 
   // Minis are $2.50 each: a mini saved in a cart at an older price is repriced.
   var MINI_PRICE = 2.5;
@@ -204,7 +243,7 @@
     var q = DEALS.MINI_BUNDLE_QTY, hint = '';
     if (q && t.bundle.minis % q) hint = '<br><span class="muted">Any ' + q + ' minis are ' + money(DEALS.MINI_BUNDLE_PRICE) + ': add ' + (q - t.bundle.minis % q) + ' more for the next bundle.</span>';
     document.getElementById('carttotals').innerHTML = 'Items ' + money(t.gross) +
-      (t.off ? '<br>' + esc(t.bundle.note) + ' <b>−' + money(t.off) + '</b>' : '') + hint + '<br>Shipping ' + shipLine +
+      (t.off ? '<br>' + esc(t.note) + ' <b>−' + money(t.off) + '</b>' : '') + hint + '<br>Shipping ' + shipLine +
       '<br><b>Total ' + money(t.sub + t.ship) + (t.shipInfo ? '' : ' + shipping') + '</b>';
   }
   if (list) {
@@ -243,7 +282,7 @@
       var t = totals(c, g('zip'), g('country'));
       if (t.shipInfo && t.shipInfo.flat) d.shippingNote = 'flat unit shipping, ' + t.shipInfo.oz + ' oz packed, zone ' + t.shipInfo.zone;
       else if (t.shipInfo) d.shippingNote = 'USPS Ground Advantage estimate, zone ' + t.shipInfo.zone + ', ' + t.shipInfo.oz + ' oz packed, incl. 10%';
-      if (t.off) { d.itemsBeforeDiscount = t.gross; d.discount = t.off; d.discountNote = t.bundle.note; d.items.push({ name: t.bundle.note + ' (discount)', qty: 1, each: -t.off }); }
+      if (t.off) { d.itemsBeforeDiscount = t.gross; d.discount = t.off; d.discountNote = t.note; d.items.push({ name: t.note + ' (discount)', qty: 1, each: -t.off }); }
       d.freeShipping = false; d.itemsTotal = t.sub; d.shipping = t.ship; d.shippingToConfirm = t.shipTbc; d.estimate = money(t.sub + t.ship);
       clearBad();
       if (!d.name) return bad('name', 'Please add your name.');
