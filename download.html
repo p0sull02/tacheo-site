@@ -87,7 +87,7 @@
       </div>
       <div class="plat" id="pLinux">
         <h3>Linux</h3>
-        <p>64-bit Linux (Intel/AMD, or ARM). Topside and CartoTable; beta. Nothing to install - it carries its own runtime. Unzip, run <b>Tacheo Topside</b>; run <code>install-udev-rules.sh</code> once for USB. Bluetooth and the SAP5 USB upgrade aren't on Linux yet - use the USB cable / the browser upgrader.</p>
+        <p>64-bit Linux (Intel/AMD, or ARM). Topside; beta (CartoTable is Windows-only for now). Nothing to install - it carries its own runtime. Unzip, run <b>Tacheo Topside</b>; run <code>install-udev-rules.sh</code> once for USB. Bluetooth and the SAP5 USB upgrade aren't on Linux yet - use the USB cable / the browser upgrader.</p>
         <a class="btn ghost" id="linBtn" href="https://github.com/p0sull02/tacheo-topside-releases/releases/download/v1.6.147/Tacheo.Topside.1.6.147.for.Linux.x64.tar.gz">Download for Linux (Intel/AMD)</a>
         <p class="note">ARM computer? <a id="linArmBtn" href="https://github.com/p0sull02/tacheo-topside-releases/releases/download/v1.6.147/Tacheo.Topside.1.6.147.for.Linux.arm64.tar.gz">Download for Linux (ARM64)</a>.</p>
       </div>
@@ -200,6 +200,9 @@
   var v=(t.match(/^version:\s*(\S+)/m)||[])[1],d=(t.match(/^date:\s*(\S+)/m)||[])[1],u=(t.match(/^url:\s*(\S+)/m)||[])[1];
   if(v)document.getElementById('ver').innerHTML='Topside <b>'+v+'</b>'+(d?' · '+d:'')+': the same files Topside updates itself from.';
   if(u&&/^https:\/\/github\.com\/p0sull02\/tacheo-topside-releases\//.test(u))document.getElementById('winBtn').href=u;}).catch(function(){});
+ // Linux: the newest release that carries the Linux files (the links in the page are the fallback)
+ if(document.getElementById('linBtn'))fetch('https://api.github.com/repos/p0sull02/tacheo-topside-releases/releases?per_page=30').then(function(r){return r.ok?r.json():null;}).then(function(list){if(!list)return;
+  [['linBtn',/\.for\.Linux\.x64\.tar\.gz$/],['linArmBtn',/\.for\.Linux\.arm64\.tar\.gz$/]].forEach(function(w){for(var i=0;i<list.length;i++){var a=(list[i].assets||[]).filter(function(x){return w[1].test(x.name);})[0];if(a){document.getElementById(w[0]).href=a.browser_download_url;return;}}});}).catch(function(){});
  fetch('/cartotable-app/version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.android){var e=document.getElementById('pAnd').querySelector('p');e.textContent='Version '+j.android.versionName+'. Android 7 or later. About 0.2 MB.';}}).catch(function(){});
  // iPhone: hand Safari the profile as a configuration profile (GitHub Pages labels it a plain download)
  document.getElementById('iosBtn').onclick=function(ev){if(!ios)return;ev.preventDefault();fetch('/cartotable-app/Topside.mobileconfig').then(function(r){return r.blob();}).then(function(b){location.href=URL.createObjectURL(new Blob([b],{type:'application/x-apple-aspen-config'}));}).catch(function(){location.href='/cartotable-app/Topside.mobileconfig';});};
