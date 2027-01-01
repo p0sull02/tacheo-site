@@ -156,7 +156,7 @@
       if (ask) { warn2.textContent = ask[1]; warn2.className = 'rstatus bad'; b.closest('.card').querySelector('details').open = true; ask[0].focus(); return; }
       if (petg) { id += ', ' + look.value; name += ', ' + look.value; }
       if (art.value) { var extra = ', lid ' + art.value + ' "' + text.toUpperCase() + '"'; id += extra; name += extra; price += ART_PRICE; word.value = ''; art.value = ''; showCaseFields(b.closest('.card')); }
-      document.getElementById('case-mat-' + d).value = ''; showCaseFields(b.closest('.card'));
+      document.getElementById('case-mat-' + d).value = ''; look.value = 'Survey Line White'; showCaseFields(b.closest('.card'));
     }
     var ok = b.closest('.card') && b.closest('.card').querySelector('.rstatus');
     if (ok) ok.textContent = '';
