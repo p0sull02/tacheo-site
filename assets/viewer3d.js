@@ -94,6 +94,6 @@
   pics.forEach(function (i) {
     var name = i.getAttribute('data-3d'), w = el('div', 'v3d-pic' + (i.classList.contains('mini') ? ' mini' : ''));
     i.parentNode.insertBefore(w, i); w.appendChild(i);
-    w.appendChild(button('v3d-btn', 'View in 3-D', 'View the ' + M[name].t + ' in 3-D', function () { open(name); }));
+    w.appendChild(button('v3d-btn', 'View in 3-D', 'View the ' + M[name].t + ' in 3-D', function () { open(i.getAttribute('data-3d')); }));
   });
 })();
