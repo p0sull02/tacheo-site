@@ -111,6 +111,7 @@
     var only = card.querySelector('[data-for=PETG]'); if (only) only.hidden = !petg;
     ['lettering', 'icon'].forEach(function (k) { card.querySelectorAll('[data-for=' + k + ']').forEach(function (el) { el.hidden = art.value.indexOf(k) < 0; }); });
     // The TD-3 card's picture follows its look list; the standard look card shows the TD-2 inside when the Impact Case is picked.
+    var unit = card.querySelector('[data-for=unit]'); if (unit) unit.hidden = !(mat.value && mat.options[mat.selectedIndex].dataset.id === 'td-2-impact-case');
     var note = card.querySelector('[data-for=td3]'); if (note) note.hidden = !(mat.value && mat.options[mat.selectedIndex].dataset.td3);
     var pic = card.querySelector('img[data-std]'); if (!pic) return;
     var n = look && look.options[look.selectedIndex].dataset.pic, src = pic.dataset.std;
