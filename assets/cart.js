@@ -111,7 +111,7 @@
     card.querySelector('[data-for=PETG]').hidden = !petg;
     ['lettering', 'icon'].forEach(function (k) { card.querySelectorAll('[data-for=' + k + ']').forEach(function (el) { el.hidden = art.value.indexOf(k) < 0; }); });
     // The picture follows the picked PETG look; PC comes in the standard look (04) only.
-    var pic = card.querySelector('img[data-3d]'), src = 'assets/img/cases/' + (petg ? look.options[look.selectedIndex].dataset.pic : '04') + '.webp';
+    var pic = card.querySelector('img[data-3d]'), src = petg && look.options[look.selectedIndex].dataset.pic !== '04' ? 'assets/img/cases/' + look.options[look.selectedIndex].dataset.pic + '.webp' : pic && pic.dataset.std;
     if (pic && pic.getAttribute('src') !== src) pic.setAttribute('src', src);
   }
   document.addEventListener('change', function (ev) {
