@@ -75,11 +75,18 @@
     var sets = Math.floor(minis / q), each = minis ? cost / minis : 0;
     return { sets: sets, off: Math.max(0, Math.round(sets * (q * each - p))), minis: minis, note: 'Mini bundle, ' + q + ' for ' + money(p) + ' x ' + sets };
   }
+  // The custom name coupon's price covers the case too: one case's lid art is free for each coupon in the cart.
+  function covered(c) {
+    var names = 0, arts = 0;
+    c.forEach(function (i) { if (/^custom-name(:|$)/.test(i.id)) names += i.qty; else if (/, lid (lettering|icon) "/.test(i.id)) arts += i.qty; });
+    var n = Math.min(names, arts);
+    return { off: n * ART_PRICE, note: 'Case lid art included with custom name x ' + n };
+  }
   function totals(c, zip, country) {
     var gross = c.reduce(function (a, i) { return a + i.price * i.qty; }, 0);
-    var b = bundle(c), sub = gross - b.off;
+    var b = bundle(c), v = covered(c), off = b.off + v.off, note = [b.off ? b.note : '', v.off ? v.note : ''].filter(Boolean).join('; '), sub = gross - off;
     var s = shipping(c, zip, country);
-    return { gross: gross, off: b.off, bundle: b, sub: sub, ship: s ? s.cost : 0, shipTbc: !s, shipInfo: s };
+    return { gross: gross, off: off, note: note, bundle: b, sub: sub, ship: s ? s.cost : 0, shipTbc: !s, shipInfo: s };
   }
 
   // Every cart line names its device, so the order email says which unit it is for. Worked out from the id, so
@@ -95,6 +102,18 @@
     return was;
   }
   (function () { var c = load(), ch = false; c.forEach(function (i) { var n = lineName(i.id, i.name); if (n !== i.name) { i.name = n; ch = true; } }); if (ch) save(c); })();
+
+  // A case card shows the look list for PETG only, and the text box only for the buyer's own lid art.
+  var ART_PRICE = 25;
+  function showCaseFields(card) {
+    var mat = card.querySelector('select[id^=case-mat-]'), art = card.querySelector('select[id^=case-art-]'); if (!mat || !art) return;
+    card.querySelector('[data-for=PETG]').hidden = mat.value !== 'PETG';
+    var box = card.querySelector('[data-for=art]'); box.hidden = !art.value;
+    box.querySelector('span').textContent = art.value === 'icon' ? 'Describe your icon' : 'Lettering';
+  }
+  document.addEventListener('change', function (ev) {
+    var card = /^case-(mat|art)-/.test(ev.target.id) && ev.target.closest('.card'); if (card) showCaseFields(card);
+  });
 
   // Shop page: wire the Add to cart buttons.
   document.addEventListener('click', function (ev) {
@@ -126,7 +145,18 @@
     if (b.dataset.cartPick) {
       var sel = document.getElementById(b.dataset.cartPick), note = b.closest('.card').querySelector('.rstatus');
       if (!sel.value) { note.textContent = 'Choose ' + (/mat/.test(sel.id) ? 'a material' : 'a colour') + ' first.'; note.className = 'rstatus bad'; var fd = sel.closest('details') || b.closest('.card').querySelector('details'); if (fd) fd.open = true; sel.focus(); return; }
-      note.textContent = ''; price = Number(sel.options[sel.selectedIndex].dataset.price || price); id += ':' + sel.value; name += ': ' + sel.value; sel.value = '';
+      note.textContent = ''; price = Number(sel.options[sel.selectedIndex].dataset.price || price); id += ':' + sel.value; name += ': ' + sel.value; if (!b.dataset.cartCase) sel.value = '';
+    }
+    // Hard cases: PETG comes in a choice of looks, and either material can carry the buyer's own lettering or icon.
+    if (b.dataset.cartCase) {
+      var d = b.dataset.cartCase, look = document.getElementById('case-look-' + d), art = document.getElementById('case-art-' + d);
+      var word = document.getElementById('case-text-' + d), warn2 = b.closest('.card').querySelector('.rstatus');
+      var petg = /:PETG$/.test(id), text = word.value.replace(/[:"]/g, '').trim();
+      var ask = petg && !look.value ? [look, 'Choose a PETG look first.'] : art.value && !text ? [word, art.value === 'icon' ? 'Say what the icon is first.' : 'Type your lettering first.'] : null;
+      if (ask) { warn2.textContent = ask[1]; warn2.className = 'rstatus bad'; b.closest('.card').querySelector('details').open = true; ask[0].focus(); return; }
+      if (petg) { id += ', ' + look.value; name += ', ' + look.value; }
+      if (art.value) { var extra = ', lid ' + art.value + ' "' + text.toUpperCase() + '"'; id += extra; name += extra; price += ART_PRICE; word.value = ''; art.value = ''; showCaseFields(b.closest('.card')); }
+      document.getElementById('case-mat-' + d).value = ''; showCaseFields(b.closest('.card'));
     }
     var ok = b.closest('.card') && b.closest('.card').querySelector('.rstatus');
     if (ok) ok.textContent = '';
@@ -205,7 +235,7 @@
     var q = DEALS.MINI_BUNDLE_QTY, hint = '';
     if (q && t.bundle.minis % q) hint = '<br><span class="muted">Any ' + q + ' minis are ' + money(DEALS.MINI_BUNDLE_PRICE) + ': add ' + (q - t.bundle.minis % q) + ' more for the next bundle.</span>';
     document.getElementById('carttotals').innerHTML = 'Items ' + money(t.gross) +
-      (t.off ? '<br>' + esc(t.bundle.note) + ' <b>−' + money(t.off) + '</b>' : '') + hint + '<br>Shipping ' + shipLine +
+      (t.off ? '<br>' + esc(t.note) + ' <b>−' + money(t.off) + '</b>' : '') + hint + '<br>Shipping ' + shipLine +
       '<br><b>Total ' + money(t.sub + t.ship) + (t.shipInfo ? '' : ' + shipping') + '</b>';
   }
   if (list) {
@@ -244,7 +274,7 @@
       var t = totals(c, g('zip'), g('country'));
       if (t.shipInfo && t.shipInfo.flat) d.shippingNote = 'flat unit shipping, ' + t.shipInfo.oz + ' oz packed, zone ' + t.shipInfo.zone;
       else if (t.shipInfo) d.shippingNote = 'USPS Ground Advantage estimate, zone ' + t.shipInfo.zone + ', ' + t.shipInfo.oz + ' oz packed, incl. 10%';
-      if (t.off) { d.itemsBeforeDiscount = t.gross; d.discount = t.off; d.discountNote = t.bundle.note; d.items.push({ name: t.bundle.note + ' (discount)', qty: 1, each: -t.off }); }
+      if (t.off) { d.itemsBeforeDiscount = t.gross; d.discount = t.off; d.discountNote = t.note; d.items.push({ name: t.note + ' (discount)', qty: 1, each: -t.off }); }
       d.freeShipping = false; d.itemsTotal = t.sub; d.shipping = t.ship; d.shippingToConfirm = t.shipTbc; d.estimate = money(t.sub + t.ship);
       clearBad();
       if (!d.name) return bad('name', 'Please add your name.');
