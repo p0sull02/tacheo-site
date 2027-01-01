@@ -89,6 +89,7 @@
   function lineName(id, was) {
     var td3 = /:unit=td3$/.test(id), parts = String(id).replace(/:unit=td3$/, '').split(':'), base = parts.shift(), extra = parts.join(':');
     if (base === 'td-2-impact-case') return PARTS[base] + ', for TD-' + (td3 ? 3 : 2) + ', ' + (extra || 'PC');   // the material; older carts had PC only
+    if (base === 'tacheo-hard-case') return 'Tacheo Hard Case (empty, no insert), ' + (extra || 'PC');
     if (PARTS[base]) return PARTS[base] + ', for TD-' + (td3 ? 3 : 2) + (extra ? ': "' + extra + '"' : '');
     if (TD3_ONLY[base]) return TD3_ONLY[base] + ', for TD-3' + (extra ? ': ' + extra : '');
     return was;
