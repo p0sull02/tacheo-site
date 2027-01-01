@@ -88,6 +88,7 @@
   var TD3_ONLY = { 'extended-range': 'Extended Range', 'custom-accent-colours': 'Custom accent colour' };
   function lineName(id, was) {
     var td3 = /:unit=td3$/.test(id), parts = String(id).replace(/:unit=td3$/, '').split(':'), base = parts.shift(), extra = parts.join(':');
+    if (base === 'td-2-impact-case') return PARTS[base] + ', for TD-' + (td3 ? 3 : 2) + ', ' + (extra || 'PC');   // the material; older carts had PC only
     if (PARTS[base]) return PARTS[base] + ', for TD-' + (td3 ? 3 : 2) + (extra ? ': "' + extra + '"' : '');
     if (TD3_ONLY[base]) return TD3_ONLY[base] + ', for TD-3' + (extra ? ': ' + extra : '');
     return was;
@@ -98,7 +99,7 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button[data-cart]');
     if (!b) return;
-    var id = b.dataset.cart, name = b.dataset.name;
+    var id = b.dataset.cart, name = b.dataset.name, price = Number(b.dataset.price);
     // Built-in options need the instrument in the cart first; say so instead of dropping them without a word.
     if (BUILT_IN.indexOf(id) >= 0 && !load().some(function (i) { return isUnit(i.id); })) {
       var warn = b.closest('.card').querySelector('.rstatus');
@@ -120,18 +121,18 @@
       if (club.error) { msg.textContent = club.error; msg.className = 'rstatus bad'; box.focus(); return; }
       if (club.name) { id += ':' + club.name; name += ', back: "' + club.name + '"'; box.value = ''; box.dispatchEvent(new Event('input')); }
     }
-    // The accent colour is picked from a list, one line per colour.
+    // An option picked from a list (accent colour, case material), one line per choice. An option can carry its own price.
     if (b.dataset.cartPick) {
       var sel = document.getElementById(b.dataset.cartPick), note = b.closest('.card').querySelector('.rstatus');
-      if (!sel.value) { note.textContent = 'Choose a colour first.'; note.className = 'rstatus bad'; sel.focus(); return; }
-      note.textContent = ''; id += ':' + sel.value; name += ': ' + sel.value; sel.value = '';
+      if (!sel.value) { note.textContent = 'Choose ' + (/mat/.test(sel.id) ? 'a material' : 'a colour') + ' first.'; note.className = 'rstatus bad'; var fd = sel.closest('details') || b.closest('.card').querySelector('details'); if (fd) fd.open = true; sel.focus(); return; }
+      note.textContent = ''; price = Number(sel.options[sel.selectedIndex].dataset.price || price); id += ':' + sel.value; name += ': ' + sel.value; sel.value = '';
     }
     var ok = b.closest('.card') && b.closest('.card').querySelector('.rstatus');
     if (ok) ok.textContent = '';
     // A card in the TD-3 section: its own cart line, taken only while reservations are open.
     if (b.dataset.unit === 'TD-3') { if (!resOpen) return; id += ':unit=td3'; }
     name = lineName(id, name);
-    add(id, name, Number(b.dataset.price), b.dataset.mini === '1');
+    add(id, name, price, b.dataset.mini === '1');
     var t = b.textContent; b.textContent = 'Added ✓';
     setTimeout(function () { b.textContent = t; }, 1200);
   });
