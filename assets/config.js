@@ -2,12 +2,34 @@
    W3F_KEY: access key from web3forms.com (free; the key is safe to publish and does not reveal the email address). Emails the form.
    FORM_URL: Apps Script web app address (ends in /exec). Adds a row to the private order inbox sheet; it can only add rows.
    Copyright (C) 2026 Phillip M. Sullivan. */
-/* TD-3 reservations open and close by date, with nothing to do by hand: the Shop shows "open 1 February 2027" before OPEN,
+/* TD-3 reservations open and close by date, with nothing to do by hand: the Shop shows "open 15 January 2027" before OPEN,
    the "Reserve a TD-3" button and the extras list from OPEN until CLOSE, and "closed" after. Times are Pacific (-08:00).
    To force it, set FORCE to 'before', 'open' or 'after'; leave it '' to go by the dates. */
-window.TACHEO_RESERVATIONS = { OPEN: '2027-02-01T00:00:00-08:00', CLOSE: '2027-03-01T00:00:00-08:00', FORCE: '' };
+window.TACHEO_RESERVATIONS = { OPEN: '2027-01-15T00:00:00-08:00', CLOSE: '2027-02-16T00:00:00-08:00', FORCE: '' };
 window.TACHEO_RES_STATE = (function (R) { var n = Date.now(); return R.FORCE || (n < Date.parse(R.OPEN) ? 'before' : n < Date.parse(R.CLOSE) ? 'open' : 'after'); })(window.TACHEO_RESERVATIONS);
 window.TACHEO_RESERVATIONS_OPEN = window.TACHEO_RES_STATE === 'open';
+/* Live countdown in every [data-countdown] element: to OPEN, then to CLOSE, then gone. The page reloads itself as the count
+   runs out so the buttons switch with it. Hidden while FORCE is set, since the dates aren't in charge then. */
+(function (R, state) {
+  var els = document.querySelectorAll('[data-countdown]');
+  if (!els.length || R.FORCE || state === 'after') return;
+  var until = Date.parse(state === 'before' ? R.OPEN : R.CLOSE), units = ['days', 'hours', 'mins', 'secs'];
+  Array.prototype.forEach.call(els, function (el) {
+    el.innerHTML = '<span class="lbl">Reservations ' + (state === 'before' ? 'open' : 'close') + ' in</span>' +
+      units.map(function (u) { return '<span class="u"><b></b>' + u + '</span>'; }).join('');
+    el.hidden = false;
+  });
+  function tick() {
+    var s = Math.ceil((until - Date.now()) / 1000);
+    if (s <= 0) { clearInterval(timer); location.reload(); return; }
+    var v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+    Array.prototype.forEach.call(els, function (el) {
+      Array.prototype.forEach.call(el.querySelectorAll('b'), function (b, i) { b.textContent = i && v[i] < 10 ? '0' + v[i] : v[i]; });
+    });
+  }
+  var timer = setInterval(tick, 1000);
+  tick();
+})(window.TACHEO_RESERVATIONS, window.TACHEO_RES_STATE);
 /* Units in stock: the most of each that one cart can hold. Update the number here and the "left" label in shop.html. */
 window.TACHEO_STOCK = { 'tacheo-td1-u': 3 };
 /* Deals, applied by the cart on its own. Minis: every MINI_BUNDLE_QTY minis (any mix) cost MINI_BUNDLE_PRICE together (off: minis are $2.50 each, so 3 for $12 would cost more).
