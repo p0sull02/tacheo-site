@@ -1,14 +1,14 @@
 /* Tacheo TD-2 calibration walk-through. Copyright (C) 2026 Phillip M. Sullivan. All rights reserved.
    Mounts the animation into every <div data-calibrate></div> and a still pose into every <canvas data-calpose="N"> (N = Normal hold 1-24, or p1-p48 for Precision).
-   Steps and order: buildPlan() / holdText() of the TD-2 firmware (1.17.52), Calibrate > Normal and > Precision > All sensors.
+   Steps and order: buildPlan() / holdText() of the TD-2 firmware (1.17.93), Calibrate > Normal and > Precision > All sensors.
    assets/img/calibrate/screens.webp, screens-precision.webp: that firmware's own screens, 320 x 240 each, 6 to a row, in the order of the SCR_ numbers. */
 (function () {
   'use strict';
   var ME = document.currentScript, BASE = ME ? ME.src.replace(/calibrate\.js.*$/, '') : 'assets/';
-  var SCR_STAGE = 4, SCR_HOLD = 10, SCR_SAVE = 34, SCR_HINT = 37;
+  var SCR_STAGE = 4, SCR_HOLD = 10, SCR_SAVE = 34, SCR_HINT = 37, SCR_TEMP = 38;   // Precision's sheet has its TEMPERATURE page at 60; FIRST TIME? follows it
   var C = { paper: '#F4F5F3', ink: '#1C2226', ink2: '#59636B', orange: '#FF671F', red: '#E3261B', blue: '#2F6CAA', blueD: '#234F7C',
     level: '#B9C3CF', tint: '#E6EBF1', tan: '#E1DCD2', tanD: '#CDC6B8', rock: '#C3C9CF', rockT: '#DDE1E5', rockD: '#A3ABB3', skin: '#D9A47C', ok: '#1E7B3A' };
-  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4?v=aadef8df', VIDEO_P = BASE + 'video/calibrate-td2-precision.mp4?v=6d1104d4';
+  var D2R = Math.PI / 180, VIDEO = BASE + 'video/calibrate-td2.mp4?v=dc2386fe', VIDEO_P = BASE + 'video/calibrate-td2-precision.mp4?v=125206a8';
 
   /* ---- small 3-D maths: x ahead (laser), y left, z up ---- */
   function qAxis(x, y, z, deg) { var h = deg * D2R / 2, s = Math.sin(h); return [Math.cos(h), x * s, y * s, z * s]; }
@@ -242,14 +242,14 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
       { ch: 0, kind: 'metal', dur: 5, title: 'Get away from metal', sub: 'Go outside. Unplug USB. Put phone, keys and lamp down a few steps away.', scr: null },
       { ch: 0, kind: 'station', dur: 6, title: 'Pick a station', sub: 'A solid rock or tree. Marks A to D are all shot from it. Never hold the unit in the air.', scr: null },
       { ch: 0, kind: 'ext', dur: 6, title: 'Got the rod extender?', sub: 'Screw it on first. Run Calibrate > Factory > Laser distance. Do every mark from its tip.', scr: null },
-      { ch: 0, kind: 'menu', dur: 7.5, title: 'Start it on the unit', sub: 'Menu > Calibrate > ' + (prec ? 'Precision' : 'Normal') + ' > All sensors' }
+      { ch: 0, kind: 'menu', dur: 12, title: 'Start it on the unit', sub: 'Menu > Calibrate > ' + (prec ? 'Precision' : 'Normal') + ' > All sensors. At “First time?”, 2 skips the unit’s guide.' }
     ];
     steps.forEach(function (s, si) {
       beats.push({ ch: s.ch, kind: 'find', step: si, dur: 4, title: s.find, sub: s.say, scr: (prec ? 4 : SCR_STAGE) + si });
       s.holds.forEach(function (h, hi) { h.n = scr - (prec ? 11 : SCR_HOLD - 1); beats.push({ ch: s.ch, kind: 'hold', step: si, hold: hi, dur: 4.8, title: h.big, sub: h.small, scr: scr++ }); });
     });
-    beats.push({ ch: last, kind: 'save', dur: 5.5, title: 'Pick Yes to save', sub: 'Make sure Yes is lit, then press 1 (SEL). Press 2 (MENU) to change it.' });
-    beats.push({ ch: last, kind: 'done', dur: 4.5, title: 'Done!', sub: 'Your TD-2 is calibrated.', scr: SCR_SAVE + 2 });
+    beats.push({ ch: last, kind: 'save', dur: 7, title: 'Save it', sub: 'Yes is already lit: press 1 (SEL). Asked to replace? Press 1 again. Let it finish.' });
+    beats.push({ ch: last, kind: 'done', dur: 4.5, title: 'Done!', sub: 'Your TD-2 is calibrated. Now check it: shoot one leg forward, then back.', scr: prec ? 62 : SCR_SAVE + 2 });
     return { prec: prec, steps: steps, beats: beats, chapters: prec ? ['Ready', 'Set 1', 'Set 2', 'A', 'B', 'C', 'D', 'Save'] : ['Ready', 'Slope', 'Flat', 'A', 'B', 'C', 'D', 'Save'] };
   }
   var SLOPE = 30, SQ = pitch(SLOPE), SN = qRot(SQ, [0, 0, 1]);
@@ -290,9 +290,12 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
   function stateAt(P, bi, t) {
     var b = P.beats[bi], S = P.steps[b.step], st = { S: S, plan: P, b: b, t: t, scr: b.scr, count: -1, press: false, beam: false, q: REST_Q, pos: REST_P, hands: 1, si: b.step, taken: false };
     if (b.kind === 'station' || b.kind === 'ext') { st.ext = b.kind === 'ext'; st.q = yaw(0); st.pos = onStation(st.q, st.ext); }
-    st.prec = P.prec && b.kind !== 'save' && b.kind !== 'done';   // the save pages are the same ones
-    if (b.kind === 'menu') { var m = Math.min(3, Math.floor(t / (b.dur / 4))); st.scr = m; st.press = t / (b.dur / 4) - m > 0.72 && t < b.dur; }
-    if (b.kind === 'save') { st.scr = SCR_SAVE + (t > 2.4 ? 1 : 0); st.press = t > 4.4; st.menu = t > 1.8 && t < 2.4; }
+    st.prec = P.prec && b.kind !== 'save';                        // the save question is the same one
+    if (b.kind === 'menu') {                                     // menu, Calibrate, All sensors, the temperature warning, the intro, First time?
+      var temp = P.prec ? 60 : SCR_TEMP, pages = [0, 1, 2, temp, 3, temp + 1], m = Math.min(5, Math.floor(t / (b.dur / 6))), down = t / (b.dur / 6) - m > 0.72 && t < b.dur;
+      st.scr = pages[m]; st.page = m; st.press = down && m < 5; st.menu = down && m === 5;
+    }
+    if (b.kind === 'save') { st.scr = SCR_SAVE; st.press = t > 3.5; }
     if (b.kind === 'find') {
       var aim = S.mark; st.beam = aim && t > 1.6;
       if (aim) { var e = ease((t - 0.6) / 1.0); st.q = qSlerp(yaw(0), S.holds[0].q, e); st.pos = onStation(st.q); }
@@ -530,9 +533,9 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     if (b.kind === 'metal') return [st.plan.prec ? 'It takes about 12 minutes' : 'It takes about 6 minutes', ''];
     if (b.kind === 'station') return ['Brass screw on the station', ''];
     if (b.kind === 'ext') return ['No extender? Tap Next', ''];
-    if (b.kind === 'menu') return ['2 (MENU) down, 1 (SEL) picks', st.press ? 'press' : ''];
+    if (b.kind === 'menu') return [['2 (MENU) down, 1 (SEL) picks', '2 (MENU) down, 1 (SEL) picks', '2 (MENU) down, 1 (SEL) picks', 'Press 1 (SEL): OK', 'Press 1 (SEL) to start', 'Press 2 (MENU): no thanks'][st.page], st.press || st.menu ? 'press' : ''];
     if (b.kind === 'find') return ['Then press 1 (SEL) to start', t > b.dur * 0.6 ? 'press' : ''];
-    if (b.kind === 'save') return [t < 2.4 ? 'Press 2 (MENU) for Yes' : 'Now press 1 (SEL)', 'press'];
+    if (b.kind === 'save') return ['Yes is lit: press 1 (SEL)', 'press'];
     return ['Saved', 'ok'];
   }
   function count(b, P) { return b.kind === 'hold' ? 'Step ' + (b.step + 1) + ' · Hold ' + (b.hold + 1) + ' of ' + P.steps[b.step].holds.length : b.kind === 'find' ? 'Step ' + (b.step + 1) + ' of ' + P.steps.length : b.ch ? 'Last bit' : 'Get ready'; }
@@ -635,7 +638,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     if ('ResizeObserver' in window) new ResizeObserver(lay).observe(root); else window.addEventListener('resize', lay);
     waiting.push(draw); if (still) t = restT(); changed(); draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     function mode(prec) {
-      if (P.prec === !!prec) return; P = prec ? PRECISION : NORMAL; if (P.prec && !sheetP.src) sheetP.src = BASE + 'img/calibrate/screens-precision.webp?v=4cbf2bf9';
+      if (P.prec === !!prec) return; P = prec ? PRECISION : NORMAL; if (P.prec && !sheetP.src) sheetP.src = BASE + 'img/calibrate/screens-precision.webp?v=d6f6a71a';
       if (raf) { cancelAnimationFrame(raf); raf = 0; } fill(); go(0, !still);
     }
     root.calib = { mode: mode, now: function () { return stateAt(P, bi, t); }, unit: unit, View: View, screen: drawScreen, scene: drawScene, close: drawClose, state: function (i, x) { return stateAt(P, i, x); }, cue: cueOf, count: function (b) { return count(b, P); }, get chapters() { return P.chapters; }, go: go, seek: function (i, x) { bi = i; t = x; playing = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } draw(); }, get beats() { return P.beats; } };
@@ -661,7 +664,7 @@ var px = half * 2 * m * (half * m > 400 ? 1 : 1.5), slot = opt.slot && !opt.stil
     document.querySelectorAll('[data-calibrate]').forEach(mount); modes(); document.querySelectorAll('canvas[data-calpose]').forEach(pose);
     if (window.DecompressionStream) fetch(BASE + '3d/td2.t3d?v=72938227').then(function (x) { if (!x.ok) throw 0; return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })
       .then(function (b) { GLX = glStart(readModel(b)); waiting.forEach(function (f) { f(); }); }).catch(function () {});
-    sheet.src = BASE + 'img/calibrate/screens.webp?v=01b29c94';
+    sheet.src = BASE + 'img/calibrate/screens.webp?v=af838183';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
