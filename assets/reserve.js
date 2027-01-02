@@ -82,8 +82,9 @@
           if (!res.ok) throw new Error(res.error || 'not sent');
           f.reset(); update(f);
           say(f, f.dataset.kind === 'reservation'
-            ? 'Reserved. I\'ll email you to confirm' + (d.wantsText ? ' and text you.' : '.')
-            : (f.dataset.sent || 'Sent. I\'ll answer by email.'), 'ok');
+            ? 'Reserved. I\'ll email you' + (window.TACHEO_REPLY_ON || '') + ' to confirm' + (d.wantsText ? ' and text you.' : '.')
+            : /^STOCK ALERT:/.test(f.dataset.prefix || '') ? f.dataset.sent
+            : (f.dataset.sent || 'Sent. I\'ll answer by email.') + (window.TACHEO_REPLY_ON ? ' Replies go out' + window.TACHEO_REPLY_ON + '.' : ''), 'ok');
         })
         .catch(function (e) {
           say(f, 'That didn\'t go through (' + (e && e.message || 'network') + '). Please try again in a minute.', 'bad');

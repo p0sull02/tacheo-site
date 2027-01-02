@@ -312,7 +312,7 @@
         return new Promise(function (go) { setTimeout(go, 700); }).then(function () {
           // The status line sits inside the form, which is hidden once the cart is empty, so the confirmation goes in the cart area.
           save([]); render(); form.reset(); form.hidden = true; say('');
-          list.innerHTML = '<p class="rstatus ok" id="order-sent" role="status" tabindex="-1"><b>Order sent.</b> I\'ll email ' + esc(d.email) + ' to confirm it, with payment details (Zelle preferred).</p>' +
+          list.innerHTML = '<p class="rstatus ok" id="order-sent" role="status" tabindex="-1"><b>Order sent.</b> I\'ll email ' + esc(d.email) + (window.TACHEO_REPLY_ON || '') + ' to confirm it, with payment details (Zelle preferred).</p>' +
             '<p class="muted"><a href="shop.html">Back to the shop</a></p>';
           var done = document.getElementById('order-sent'); done.focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
         });
