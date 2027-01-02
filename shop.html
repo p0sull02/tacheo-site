@@ -84,13 +84,24 @@
     <p class="shipdate">Expected to ship: May to June 2027</p>
     <p class="muted shopnote">The TD-3 Impact Case is under <a href="#cases">Cases</a>.</p>
     <p class="muted shopnote" data-res="closed">Accent colours and Extended Range are built in, so you pick them when you reserve a TD-3.</p>
-    <p class="muted shopnote" data-res="open" hidden>Reserving puts a TD-3 in your cart. Nothing is charged until I confirm your order by email. There is no limit, and reserved units are expected to ship May to June 2027.</p>
+    <p class="muted shopnote" data-res="open" hidden>Build your TD-3 below and add it to your cart, then check out. Nothing is charged until I confirm your order by email. There is no limit, and reserved units are expected to ship May to June 2027.</p>
 <div class="reserve" id="res-added" style="margin-top:24px" hidden>
   <h3>Your TD-3 is in the cart.</h3>
   <p class="muted">Add any extras from the cards below, then check out.</p>
   <p class="actions" style="margin-top:16px"><a class="btn" href="checkout.html">Go to checkout</a></p>
 </div>
-<div class="cards shopgrid" id="build">
+<div class="reserve rform" id="build" data-res="open" hidden style="margin-top:24px">
+  <h3>Build your TD-3</h3>
+  <p class="muted">Choose its upgrades, then add it to your cart. Want two different builds? Add each one.</p>
+  <label class="cartfield">Accent colour <select id="td3-accent">
+    <option value="">Standard orange</option>
+    <option value="Blue">Blue, +$35</option><option value="Green">Green, +$35</option><option value="Red">Red, +$35</option><option value="Yellow">Yellow, +$35</option><option value="Pink">Pink, +$35</option><option value="Black">Black, +$35</option><option value="Purple">Purple, +$35</option>
+  </select></label>
+  <label class="check"><input type="checkbox" id="td3-range"> Extended Range, 1000 → 2000 mAh battery, +$35</label>
+  <p class="price"><span class="n" id="td3-price">$399</span><span class="s">plus $29 US shipping</span></p>
+  <p class="buy"><button class="btn" type="button" data-cart="tacheo-td-3" data-name="Tacheo TD-3 (reservation)" data-price="399" data-mini="0" data-build data-reserve>Add my TD-3 to cart</button></p>
+</div>
+<div class="cards shopgrid">
 <div class="card">
   <img data-3d="td2" class="mini" src="assets/img/td2-photo-hero.webp" alt="A TD-2, standing in for the TD-3, which is still in development" loading="lazy">
   <h3>Tacheo TD-3</h3>
@@ -102,7 +113,7 @@
   <p class="only tileonly" data-res="after" hidden>Reservations closed.</p>
   <p class="only">Expected to ship: May to June 2027.</p>
   <div class="price"><span class="n">$399</span><span class="s">plus $29 US shipping</span></div>
-  <p class="buy" data-res="open" hidden><button class="btn" type="button" data-cart="tacheo-td-3" data-name="Tacheo TD-3 (reservation)" data-price="399" data-mini="0" data-reserve>Reserve a TD-3</button></p>
+  <p class="buy" data-res="open" hidden><a class="btn" href="#build">Build yours</a></p>
   <details><summary>Details</summary>
 <p>The next Tacheo: laser distance, compass and clinometer in one handheld. Built and checked by hand before it ships. You run a calibration before your first survey.</p>
 <p data-res="before"><b>Next up is the TD-3. Reservations are open 15 January to 15 February 2027, with no limit.</b> I order parts for every reservation made in that window, so a reserved TD-3 is expected to ship May to June 2027. The TD-3 is still in development: the pictures show a TD-2, and full specifications aren't up yet.</p>
@@ -120,12 +131,7 @@
   <p class="only tileonly" data-res="before">From 15 January.</p>
   <p class="only tileonly" data-res="after" hidden>Reservations closed.</p>
   <div class="price"><span class="n">$35</span></div>
-  <label class="cartfield" data-res="open" hidden>Accent colour <select id="accent-colour">
-            <option value="">Choose</option>
-            <option>Blue</option><option>Green</option><option>Red</option><option>Yellow</option><option>Pink</option><option>Black</option><option>Purple</option>
-          </select></label>
-  <p class="buy" data-res="open" hidden><button class="btn" type="button" data-cart="custom-accent-colours" data-name="Custom accent colour" data-price="35" data-mini="0" data-cart-pick="accent-colour">Add to TD-3</button></p>
-  <p class="rstatus" role="status"></p>
+  <p class="buy" data-res="open" hidden><a class="btn" href="#build">Choose above</a></p>
   <details><summary>Details</summary>
           <p>Pick the accent colour of your TD-3 instead of the standard orange: blue, green, red, yellow, pink, black or purple. Set while it is built, so it is ordered with a reservation.</p>
 </details>
@@ -138,10 +144,9 @@
   <p class="only tileonly" data-res="before">From 15 January.</p>
   <p class="only tileonly" data-res="after" hidden>Reservations closed.</p>
   <div class="price"><span class="n">$35</span></div>
-  <p class="buy" data-res="open" hidden><button class="btn" type="button" data-cart="extended-range" data-name="Extended Range" data-price="35" data-mini="0">Add to TD-3</button></p>
-  <p class="rstatus" role="status" aria-live="polite"></p>
+  <p class="buy" data-res="open" hidden><a class="btn" href="#build">Choose above</a></p>
   <details><summary>Details</summary>
-          <p>Two extra cells fitted inside your TD-3 as it is built: 1000 → 2000 mAh, about twice the run time between charges. It is ordered with a reservation and isn't sold separately.</p>
+          <p>More battery fitted inside your TD-3 as it is built: 1000 → 2000 mAh, about twice the run time between charges. It is ordered with a reservation and isn't sold separately.</p>
 </details>
 </div>
 <div class="card jig" id="calibration">
@@ -909,7 +914,7 @@
 </footer>
 <script src="assets/config.js?v=eaebf9df"></script>
 <script src="assets/minibook.js?v=50a31d5a" defer></script>
-<script src="assets/cart.js?v=d91fe4e3" defer></script>
+<script src="assets/cart.js?v=b158bebc" defer></script>
 <script src="assets/reserve.js?v=dcc893ab" defer></script>
 <script src="assets/shop.js?v=62925c06" defer></script>
 <script src="assets/viewer3d.js?v=267522b4" defer></script>
